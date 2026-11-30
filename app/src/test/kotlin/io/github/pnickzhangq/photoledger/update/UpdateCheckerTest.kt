@@ -41,4 +41,44 @@ class UpdateCheckerTest {
     fun `tag 尾缀容错`() {
         assertEquals(true, UpdateChecker.isNewer("0.5.0-beta.1", "0.4.9"))
     }
+
+    // ---- 票 47：国内下载入口 ----
+
+    @Test
+    fun `选择 apk 资产忽略其他文件`() {
+        val assets = listOf(
+            GhAsset("checksums.txt", "https://github.com/x/checksums.txt", 10),
+            GhAsset("photo-ledger-v0.5.5.apk", "https://github.com/x/photo-ledger-v0.5.5.apk", 97_767_374),
+            GhAsset("photo-ledger.apk.sha256", "https://github.com/x/apk.sha256", 1),
+        )
+        assertEquals(
+            "https://github.com/x/photo-ledger-v0.5.5.apk",
+            UpdateChecker.pickApkAsset(assets)?.downloadUrl,
+        )
+        assertEquals(97_767_374L, UpdateChecker.pickApkAsset(assets)?.size)
+    }
+
+    @Test
+    fun `无 apk 资产返回 null`() {
+        assertEquals(null, UpdateChecker.pickApkAsset(emptyList()))
+        assertEquals(null, UpdateChecker.pickApkAsset(listOf(GhAsset("notes.md", "u", 0))))
+    }
+
+    @Test
+    fun `apk 后缀大小写不敏感`() {
+        assertEquals(
+            "https://github.com/x/Photo-Ledger.APK",
+            UpdateChecker.pickApkAsset(listOf(GhAsset("Photo-Ledger.APK", "https://github.com/x/Photo-Ledger.APK")))?.downloadUrl,
+        )
+    }
+
+    @Test
+    fun `国内加速链接拼接`() {
+        val asset = "https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.5.5/photo-ledger-v0.5.5.apk"
+        assertEquals("https://gh-proxy.com/$asset", UpdateChecker.accelerate(asset))
+        assertEquals(
+            "https://ghfast.top/$asset",
+            UpdateChecker.accelerate(asset, UpdateChecker.MIRROR_PREFIX_BACKUP),
+        )
+    }
 }

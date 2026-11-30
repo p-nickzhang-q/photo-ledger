@@ -104,6 +104,7 @@ import io.github.pnickzhangq.photoledger.ui.ImportQueueScreen
 import io.github.pnickzhangq.photoledger.ui.LedgerListScreen
 import io.github.pnickzhangq.photoledger.ui.ModelManageScreen
 import io.github.pnickzhangq.photoledger.ui.SummaryScreen
+import io.github.pnickzhangq.photoledger.ui.UpdateAvailableDialog
 import com.pnickzhangq.photoledger.engine.DEFAULT_CATEGORIES
 import com.pnickzhangq.photoledger.engine.Draft
 import kotlinx.coroutines.Dispatchers
@@ -226,8 +227,9 @@ class MainActivity : ComponentActivity() {
     private var showRestoreConfirm by mutableStateOf(false)
     private var pendingRestoreUri: Uri? = null
 
-    // ---- 版本更新检查（票 31）----
+    // ---- 版本更新检查（票 31 / 47）----
     private var updateState by mutableStateOf<UpdateChecker.State>(UpdateChecker.State.Idle)
+    private var showUpdateDialog by mutableStateOf(false)
 
     // ---- 流水搜索（票 21）----
     private var searchActive by mutableStateOf(false)
@@ -251,13 +253,15 @@ class MainActivity : ComponentActivity() {
             val next = UpdateChecker.check(version)
             updateState = next
             if (manual) {
-                val msg = when (next) {
-                    is UpdateChecker.State.UpToDate -> "已是最新版本 v${next.current}"
-                    is UpdateChecker.State.Available -> "发现新版本 v${next.latest}，再次点击前往下载"
-                    is UpdateChecker.State.Failed -> "检查失败：${next.reason}"
-                    else -> return@launch
+                when (next) {
+                    is UpdateChecker.State.UpToDate ->
+                        Toast.makeText(this@MainActivity, "已是最新版本 v${next.current}", Toast.LENGTH_SHORT).show()
+                    // 票 47：手动检查发现新版本直接弹出下载方式（国内加速 / GitHub）
+                    is UpdateChecker.State.Available -> showUpdateDialog = true
+                    is UpdateChecker.State.Failed ->
+                        Toast.makeText(this@MainActivity, "检查失败：${next.reason}", Toast.LENGTH_SHORT).show()
+                    else -> {}
                 }
-                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -566,7 +570,7 @@ class MainActivity : ComponentActivity() {
                                     onClick = {
                                         showMoreMenu = false
                                         val s = updateState
-                                        if (s is UpdateChecker.State.Available) openReleasePage(s.url)
+                                        if (s is UpdateChecker.State.Available) showUpdateDialog = true
                                         else checkUpdate(manual = true)
                                     },
                                 )
@@ -736,6 +740,22 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+
+        // 票 47：新版本下载方式（国内加速优先，GitHub 原站兜底）
+        val updateAvailable = updateState as? UpdateChecker.State.Available
+        if (showUpdateDialog && updateAvailable != null) {
+            UpdateAvailableDialog(
+                latest = updateAvailable.latest,
+                apkUrl = updateAvailable.apkUrl,
+                apkSizeBytes = updateAvailable.apkSizeBytes,
+                githubUrl = updateAvailable.url,
+                onOpenUrl = { url ->
+                    showUpdateDialog = false
+                    openReleasePage(url)
+                },
+                onDismiss = { showUpdateDialog = false },
+            )
         }
     }
 
