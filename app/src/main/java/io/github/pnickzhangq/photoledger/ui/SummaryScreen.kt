@@ -278,7 +278,7 @@ private fun ExpandChevron(expanded: Boolean) {
     )
 }
 
-/** 票 35：下钻明细行——商家（空回退类别）+ 日期 + 金额，紧凑可点。 */
+/** 票 35：下钻明细行——标题/中行/末行与流水列表同一套文案（方案 A），紧凑可点。 */
 @Composable
 private fun DrilldownRow(entry: Entry, onClick: () -> Unit) {
     Row(
@@ -290,14 +290,24 @@ private fun DrilldownRow(entry: Entry, onClick: () -> Unit) {
             .padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            val texts = entryRowTexts(entry)
             Text(
-                entry.merchant.ifBlank { entry.category.ifBlank { "（未命名）" } },
+                texts.title,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            texts.merchant?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(
-                entry.datePaid.take(10).ifBlank { "无日期" } +
-                    if (entry.content.isNotBlank()) " · ${entry.content}" else "",
+                texts.meta,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

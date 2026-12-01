@@ -214,32 +214,60 @@ private fun EntryRow(entry: Entry, thumbDir: File, photoDir: File, onEntryClick:
                     Text("📒", modifier = Modifier.size(width = 44.dp, height = 44.dp))
                 }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            // 主标题回退链：商家（手填）→ 类别——商家退出模型识别后列表仍有一眼可读的主信息
+            // 方案 A：主标题具体内容优先（回退商家→类别）；商家中行、日期·类别末行
+            val texts = entryRowTexts(entry)
             Text(
-                entry.merchant.ifBlank { entry.category.ifBlank { "（未命名）" } },
+                texts.title,
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                if (entry.merchant.isNotBlank()) "${entry.datePaid.take(10)} · ${entry.category}"
-                else entry.datePaid.take(10),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-            // 票 44：云端识别出的具体内容作为第三行（单行省略），端侧条目为空不占位
-            if (entry.content.isNotBlank()) {
+            texts.merchant?.let {
                 Text(
-                    entry.content,
+                    it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            Text(
+                texts.meta,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         AmountText(entry.amountPaid, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+/**
+ * 列表 / 汇总下钻行文案（方案 A，两页共用）：
+ * 主标题 = 具体内容优先，回退商家 → 类别 → （未命名）；
+ * 中行商家只在标题取自内容时出现；末行「日期 · 类别」，与标题重复的类别省略。
+ */
+internal data class EntryRowTexts(
+    val title: String,
+    val merchant: String?,
+    val meta: String,
+)
+
+internal fun entryRowTexts(entry: Entry): EntryRowTexts {
+    val title = entry.content.ifBlank {
+        entry.merchant.ifBlank { entry.category.ifBlank { "（未命名）" } }
+    }
+    // 内容已包含商家名（云端常把店名抄进内容）时不再重复展示商家行
+    val merchantLine = entry.merchant.takeIf {
+        entry.content.isNotBlank() && it.isNotBlank() &&
+            it != title && !entry.content.contains(it, ignoreCase = true)
+    }
+    val meta = listOfNotNull(
+        entry.datePaid.take(10).ifBlank { "无日期" },
+        entry.category.takeIf { it.isNotBlank() && it != title },
+    ).joinToString(" · ")
+    return EntryRowTexts(title, merchantLine, meta)
 }
 
 /** 金额展示：整数去 .0，两位小数内原样。 */

@@ -1,6 +1,6 @@
 # Photo Ledger 照片记账
 
-> 这是我用 AI agent 从 0 到 v0.5.6 独立完成的产品。单张提取从 596 秒优化到约 10 秒（约 60 倍），完整踩坑记录见 [端到端耗时文档](docs/design/e2e-latency-2026-09.md)。
+> 这是我用 AI agent 从 0 到 v0.5.7 独立完成的产品。单张提取从 596 秒优化到约 10 秒（约 60 倍），完整踩坑记录见 [端到端耗时文档](docs/design/e2e-latency-2026-09.md)。
 
 把支付截图变成账目——**默认全程端侧、离线、零上传**的 Android 记账应用；可选云端识别引擎补全商家与具体内容。
 
@@ -8,7 +8,7 @@
 
 ## 下载
 
-- **国内加速（推荐，免翻墙）**：[最新版 APK](https://gh-proxy.com/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.5.6/photo-ledger-v0.5.6.apk) · [备用线路](https://ghfast.top/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.5.6/photo-ledger-v0.5.6.apk)
+- **国内加速（推荐，免翻墙）**：[最新版 APK](https://gh-proxy.com/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.5.7/photo-ledger-v0.5.7.apk) · [备用线路](https://ghfast.top/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.5.7/photo-ledger-v0.5.7.apk)
 - **GitHub 原站**：[Releases](https://github.com/p-nickzhang-q/photo-ledger/releases/latest)
 
 > 国内加速由第三方公益节点（gh-proxy.com / ghfast.top）转发公开安装包，不接触任何账目数据；安装包与 GitHub 原站同一签名，系统安装时会校验签名，可防篡改。已装旧版的用户也可在应用内「更多 → 检查更新」里直接选择下载方式。
@@ -151,6 +151,7 @@
 - [x] 商户记忆（票 27/30）：merchant 已退出模型输出（0.6B 抄写中文店名太弱），改为本地匹配——用户确认过的商户 + 内置品牌种子（取自 SpendTrace 字典品牌名 ~110 条）经 contains/模糊（等长窗口距离 ≤1）匹配回填，宁缺勿错；确认/详情页编辑/手工新增三入口学习；类别联动（命中商户即得类别，记忆值覆盖模型猜测）；回填走引擎逐块钩子（一图多单各块各自匹配，不串单）
 - [x] 应用内版本更新检查（票 31）：对齐 GitHub releases/latest（只读、不带用户数据），非最新版菜单红点提示，点击直达 Release 页下载
 - [x] 国内下载入口（票 47）：更新弹窗与 README 提供国内公益加速节点（gh-proxy.com / ghfast.top，免翻墙）与 GitHub 原站双线路；检查 API 直连失败时经 gh-proxy.com 转发兜底
+- [x] 列表信息层级（票 48）：主标题具体内容优先（回退商家→类别），商家次行、日期·类别末行；列表与汇总下钻统一，内容含商家名时自动去重
 - [x] 规则快路径（票 29）：逐块确定性提取先行（唯一实付强锚 + 唯一日期锚 + 品牌类别命中 → 毫秒级出草稿，needsReview 恒过），乱页面逐块降级 LLM 兜底——闸门 30 张与 LLM 全跑零回归，总耗时 7m07s → 2m44s（大多数导入秒出）；附带修复含数字别名（711）的模糊误命中
 - [x] 交互打磨（票 34-38）：详情返回保持列表滚动位置、汇总页类别/月份就地展开逐笔、类别长按拖拽排序（「其他」兜底类别恒末尾）、详情页保存上顶栏/删除收进 ⋮
 - [x] 可选云端识别引擎（票 39-44）：识别引擎二选一、OpenAI 兼容视觉接口提取商家+具体内容、失败自动回退端侧；Entry 新增具体内容字段（v4 迁移，备份/CSV/搜索贯通）
