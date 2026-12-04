@@ -30,27 +30,33 @@
 
 ## 界面预览
 
-以下为 v0.5.x 真机截图（vivo V2183A），展示核心功能；v0.6.0 已升级为「拾账」新界面，交互设计与功能清单见 [设计稿](docs/design/photo-ledger-redesign.html) 和 [功能核对](docs/design/ui-feature-parity.md)。
+v0.6.0 真机截图（vivo V2183A，浅色主题）。识别引擎截图中的接口地址、模型名和密钥已脱敏，原始订单截图中的订单标识已模糊处理。
 
-| 账目列表 · 按月分组、月头合计、具体内容 | 汇总统计 · 环比、类别占比、历史各月 |
+| 我的账本 · 月份联动、搜索与类别筛选 | 支出汇总 · 切月查询、平均与最高单笔 |
 |---|---|
-| <img src="docs/images/screenshot-list.png" width="300" alt="账目列表"> | <img src="docs/images/screenshot-stats.png" width="300" alt="汇总统计"> |
+| <img src="docs/images/screenshot-list.png" width="300" alt="拾账 v0.6.0 账目列表"> | <img src="docs/images/screenshot-stats.png" width="300" alt="拾账 v0.6.0 月度汇总"> |
 
-| 账目详情 · 截图留档、逐单核对编辑 | 更多菜单 · 备份、模型、识别引擎、检查更新 |
+| 类别分布 · 环形图、颜色图例与占比 | 类别下钻 · 展开所选月份的账目明细 |
 |---|---|
-| <img src="docs/images/screenshot-detail.png" width="300" alt="账目详情"> | <img src="docs/images/screenshot-menu.png" width="300" alt="更多菜单"> |
+| <img src="docs/images/screenshot-legend.png" width="300" alt="类别分布与颜色图例"> | <img src="docs/images/screenshot-drilldown.png" width="300" alt="类别明细展开"> |
 
-| 模型管理 · 端侧模型就绪状态、本地导入 | 备份与导出 · zip 可回灌、CSV 只出不进 |
+| 账目详情 · 实付款与原始截图对照 | 具体内容 · 字段编辑、类别与云端用量 |
 |---|---|
-| <img src="docs/images/screenshot-model.png" width="300" alt="模型管理"> | <img src="docs/images/screenshot-backup.png" width="300" alt="备份与导出"> |
+| <img src="docs/images/screenshot-detail.png" width="300" alt="账目详情与原始截图"> | <img src="docs/images/screenshot-content.png" width="300" alt="账目编辑与 Token 用量"> |
 
-| 识别引擎 · 端侧 / 云端二选一、快速模式 | 云端结果 · 商家、具体内容与 token 用量 |
+| 账本设置 · 原有管理功能的统一入口 | 模型管理 · 端侧模型状态与本地导入 |
 |---|---|
-| <img src="docs/images/screenshot-engine.png" width="300" alt="识别引擎"> | <img src="docs/images/screenshot-content.png" width="300" alt="云端识别结果"> |
+| <img src="docs/images/screenshot-settings.png" width="300" alt="拾账设置页"> | <img src="docs/images/screenshot-model.png" width="300" alt="模型管理"> |
 
-| 汇总下钻 · 点类别或月份展开逐笔 | 类别管理 · 长按拖拽调整顺序 |
+| 备份与导出 · 含照片 ZIP、JSON 恢复与 CSV | 类别管理 · 自定义与长按排序 |
 |---|---|
-| <img src="docs/images/screenshot-drilldown.png" width="300" alt="汇总下钻"> | <img src="docs/images/screenshot-category.png" width="300" alt="类别管理"> |
+| <img src="docs/images/screenshot-backup.png" width="300" alt="备份与导出"> | <img src="docs/images/screenshot-category.png" width="300" alt="类别管理"> |
+
+| 识别引擎 · 默认端侧、可选云端（配置已脱敏） | 导入队列 · 相册多选与系统分享入口 |
+|---|---|
+| <img src="docs/images/screenshot-engine.png" width="300" alt="识别引擎选择，配置已脱敏"> | <img src="docs/images/screenshot-queue.png" width="300" alt="导入队列空态"> |
+
+交互设计与功能核对见 [HTML 设计稿](docs/design/photo-ledger-redesign.html) 和 [功能清单](docs/design/ui-feature-parity.md)。
 
 ## 功能
 
