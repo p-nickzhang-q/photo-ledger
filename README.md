@@ -8,8 +8,10 @@
 
 ## 下载
 
-- **国内加速（推荐，免翻墙）**：[最新版 APK](https://gh-proxy.com/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.6.0/photo-ledger-v0.6.0.apk) · [备用线路](https://ghfast.top/https://github.com/p-nickzhang-q/photo-ledger/releases/download/v0.6.0/photo-ledger-v0.6.0.apk)
+- **国内加速（推荐，免翻墙）**：[最新版 APK](https://gh-proxy.com/https://github.com/p-nickzhang-q/photo-ledger/releases/latest/download/photo-ledger.apk) · [备用线路](https://ghfast.top/https://github.com/p-nickzhang-q/photo-ledger/releases/latest/download/photo-ledger.apk)
 - **GitHub 原站**：[Releases](https://github.com/p-nickzhang-q/photo-ledger/releases/latest)
+
+> 下载链接始终指向最新正式版；发布附件统一命名为 `photo-ledger.apk`，以后更新无需更换链接或二维码。
 
 > 国内加速由第三方公益节点（gh-proxy.com / ghfast.top）转发公开安装包，不接触任何账目数据；安装包与 GitHub 原站同一签名，系统安装时会校验签名，可防篡改。已装旧版的用户也可在应用内「设置 → 检查更新」里直接选择下载方式。
 
