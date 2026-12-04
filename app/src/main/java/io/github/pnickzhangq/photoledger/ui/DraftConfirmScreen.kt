@@ -51,6 +51,7 @@ fun DraftConfirmScreen(
     categories: List<String>,
     onConfirm: (form: DraftForm) -> Unit,
     onDiscard: () -> Unit,
+    photoBytes: ByteArray? = null,
 ) {
     var merchant by remember { mutableStateOf(draft.merchant) }
     var content by remember { mutableStateOf(draft.content) }
@@ -62,14 +63,18 @@ fun DraftConfirmScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // ---- 原图对照（可缩放）----
-        if (photoPath != null) {
-            ZoomablePhoto(photoPath = photoPath)
-        } else {
-            Text("（无截图——手工录入）", style = MaterialTheme.typography.bodySmall)
+        PageHeading("核对后，再安心入账。", "对照原始截图，金额与付款时间由你确认。")
+        if (photoBytes != null || photoPath != null) {
+            ZoomablePhoto(photoModel = photoBytes ?: java.io.File(photoPath!!))
+        }
+
+        LedgerPanel(Modifier.fillMaxWidth()) {
+            Text("实付款 · CNY", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AmountText(amount.toDoubleOrNull() ?: draft.amountPaid, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
         }
 
         // ---- 票 28-B：交叉验证失败 → 提示重点核对 ----
@@ -104,7 +109,7 @@ fun DraftConfirmScreen(
             label = { Text("类别") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -136,13 +141,13 @@ fun DraftConfirmScreen(
 
 /** 原图对照：双指缩放（pinch）+ 拖动。ContentScale 保持比例。 */
 @Composable
-private fun ZoomablePhoto(photoPath: String) {
+private fun ZoomablePhoto(photoModel: Any) {
     var scale by remember { mutableStateOf(1f) }
     var offsetX by remember { mutableStateOf(0f) }
     var offsetY by remember { mutableStateOf(0f) }
 
     AsyncImage(
-        model = ImageRequest.Builder(LocalContext.current).data(java.io.File(photoPath)).build(),
+        model = ImageRequest.Builder(LocalContext.current).data(photoModel).build(),
         contentDescription = "原始截图",
         contentScale = ContentScale.Fit,
         modifier = Modifier

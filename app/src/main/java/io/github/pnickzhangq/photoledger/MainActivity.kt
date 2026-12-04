@@ -18,6 +18,24 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.Queue
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.pnickzhangq.photoledger.ui.LedgerBrand
+import io.github.pnickzhangq.photoledger.ui.SettingsScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,12 +76,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import io.github.pnickzhangq.photoledger.data.BackupCodec
@@ -116,6 +131,8 @@ import java.io.File
 /** 页面导航（无路由库，sealed class 足够本规模）。 */
 private sealed class Page {
     data object Ledger : Page()
+    data object Settings : Page()
+    data class QueueReview(val item: io.github.pnickzhangq.photoledger.data.ImportItem, val index: Int) : Page()
     data class Confirm(val draft: Draft, val photoPath: String?) : Page()
     data class Detail(val entryId: Long) : Page()
     data object SmokeTools : Page()
@@ -143,6 +160,7 @@ class MainActivity : ComponentActivity() {
 
     // ---- 账目库 ----
     private lateinit var repo: LedgerRepository
+    private var appearance by mutableStateOf("system")
 
     // ---- 页栈导航（BackHandler 拦截系统返回逐页回退；根页放行 = 系统默认退出）----
     // 首启无模型时根页是模型引导页（onCreate 决定，见 modelPrefs）
@@ -232,7 +250,6 @@ class MainActivity : ComponentActivity() {
     private var showUpdateDialog by mutableStateOf(false)
 
     // ---- 流水搜索（票 21）----
-    private var searchActive by mutableStateOf(false)
     private var searchQuery by mutableStateOf("")
 
     // ---- 引擎与句柄 ----
@@ -275,6 +292,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appearance = getSharedPreferences("ui", MODE_PRIVATE).getString("appearance", "system") ?: "system"
         repo = LedgerRepository(
             LedgerDatabase.get(this),
             PhotoStore(File(filesDir, "ledger")),
@@ -302,7 +320,18 @@ class MainActivity : ComponentActivity() {
         checkUpdate(manual = false)
 
         setContent {
-            LedgerTheme {
+            LedgerTheme(darkTheme = when (appearance) {
+                "light" -> false
+                "dark" -> true
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }) {
+                val lightSurface = MaterialTheme.colorScheme.surface.luminance() > .5f
+                androidx.compose.runtime.SideEffect {
+                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = lightSurface
+                        isAppearanceLightNavigationBars = lightSurface
+                    }
+                }
                 AppScaffold()
             }
         }
@@ -398,7 +427,7 @@ class MainActivity : ComponentActivity() {
         var showAddCategoryDialog by remember { mutableStateOf(false) }
         // 票 09：汇总数据（当月 = 今天所在月份；remember 固定 Flow 实例避免重组重挂）
         val monthTotals by repo.monthTotals.collectAsState(initial = emptyList())
-        val currentMonth = remember { java.time.LocalDate.now().toString().take(7) }
+        var currentMonth by remember { mutableStateOf(java.time.LocalDate.now().toString().take(7)) }
         val currentCategoryTotals by remember(currentMonth) { repo.categoryTotals(currentMonth) }
             .collectAsState(initial = emptyList())
         // 队列订阅放顶层（不能在 when 分支内条件调用 collectAsState——队列懒创建的
@@ -408,10 +437,9 @@ class MainActivity : ComponentActivity() {
             ?: emptyList()
 
         // 票 21：搜索态——顶栏切换输入框，客户端过滤（商家/类别/金额/日期）
-        val searchOpen = current is Page.Ledger && searchActive
         val filteredEntries = remember(entries, searchQuery) { filterEntries(entries, searchQuery) }
         val searchTotals = remember(filteredEntries) { searchMonthTotals(filteredEntries) }
-        val searching = searchOpen && searchQuery.isNotBlank()
+        val searching = searchQuery.isNotBlank()
         val displayTotals = if (searching) searchTotals else monthTotals
 
         // 票 38：详情页表单状态上提——顶栏「保存」与表单共用同一份状态
@@ -425,26 +453,19 @@ class MainActivity : ComponentActivity() {
 
         // 票 34：列表滚动位置在 AppScaffold 层存活——详情页替换掉列表页时状态不销毁
         val ledgerListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        var ledgerCategory by remember { mutableStateOf<String?>(null) }
+        var ledgerAllMonths by remember { mutableStateOf(false) }
+        LaunchedEffect(categoryNames) { if (ledgerCategory !in categoryNames) ledgerCategory = null }
         // 票 35：汇总页下钻的展开态与滚动位置同理（点明细进详情再返回不塌回顶部）
         val summaryListState = androidx.compose.foundation.lazy.rememberLazyListState()
         var summaryExpandedCategory by remember { mutableStateOf<String?>(null) }
-        var summaryExpandedMonth by remember { mutableStateOf<String?>(null) }
 
-        // 系统返回手势/按键：搜索态先收搜索（清词），再逐页回退；根页不拦截（系统默认退出）
-        BackHandler(enabled = pageStack.size > 1 || searchOpen) {
-            if (searchOpen) {
-                searchActive = false
-                searchQuery = ""
-            } else {
-                goBack()
-            }
-        }
+        BackHandler(enabled = pageStack.size > 1) { goBack() }
 
-        fun closeSearch() { searchActive = false; searchQuery = "" }
-
-        // 顶栏三段式统一：非根页 [← | 页面名 | —]，根页 [照片记账 | 队列·汇总·类别·工具]
         val pageTitle = when (current) {
-            is Page.Ledger -> "照片记账"
+            is Page.Ledger -> "我的账本"
+            is Page.Settings -> "账本设置"
+            is Page.QueueReview -> "核对提取结果"
             is Page.ImportQueue -> "导入队列"
             is Page.Confirm -> "确认入账"
             is Page.Detail -> "账目详情"
@@ -458,38 +479,16 @@ class MainActivity : ComponentActivity() {
 
         Scaffold(
             topBar = {
-                // 票 21：搜索态把标题位换成输入框（自动聚焦），操作区只留清词按钮
-                val searchFocus = remember { FocusRequester() }
-                LaunchedEffect(searchOpen) { if (searchOpen) searchFocus.requestFocus() }
                 TopAppBar(
                     title = {
-                        if (searchOpen) {
-                            TextField(
-                                value = searchQuery,
-                                onValueChange = { searchQuery = it },
-                                placeholder = {
-                                    Text("商家 / 内容 / 类别 / 金额 / 日期", style = MaterialTheme.typography.bodyMedium)
-                                },
-                                singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                ),
-                                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
-                            )
-                        } else {
-                            Text(pageTitle)
-                        }
+                        if (current is Page.Ledger || current is Page.Summary || current is Page.ImportQueue || current is Page.Settings) {
+                            LedgerBrand()
+                        } else Text(pageTitle, style = MaterialTheme.typography.titleLarge)
                     },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                     navigationIcon = {
-                        if (pageStack.size > 1 || searchOpen) {
-                            IconButton(onClick = { if (searchOpen) closeSearch() else goBack() }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
-                            }
+                        if (pageStack.size > 1 && current !is Page.Summary && current !is Page.ImportQueue && current !is Page.Settings) {
+                            IconButton(onClick = ::goBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回") }
                         }
                     },
                     actions = {
@@ -513,82 +512,62 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
-                        } else if (current is Page.Ledger && searchActive) {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = ::closeSearch) {
-                                    Icon(Icons.Filled.Close, contentDescription = "清除搜索")
-                                }
-                            }
-                        } else if (current is Page.Ledger) {
-                            // 票 21：搜索入口
-                            IconButton(onClick = { searchActive = true }) {
-                                Icon(Icons.Filled.Search, contentDescription = "搜索")
-                            }
-                            // 识别队列直达入口（空队列给可行动的空态，不再只能先导图）
-                            IconButton(onClick = { navigate(Page.ImportQueue) }) {
-                                Icon(Icons.Filled.Queue, contentDescription = "导入队列")
-                            }
-                            IconButton(onClick = { navigate(Page.Summary) }) {
-                                Icon(Icons.Filled.PieChart, contentDescription = "汇总")
-                            }
-                            IconButton(onClick = { navigate(Page.CategoryManage) }) {
-                                Icon(Icons.Filled.Category, contentDescription = "类别管理")
-                            }
-                            // 低频入口收进溢出菜单：顶栏不再五图标平铺（设计收敛）
-                            var showMoreMenu by remember { mutableStateOf(false) }
-                            IconButton(onClick = { showMoreMenu = true }) {
-                                Icon(Icons.Filled.MoreVert, contentDescription = "更多")
-                            }
-                            DropdownMenu(expanded = showMoreMenu, onDismissRequest = { showMoreMenu = false }) {
-                                DropdownMenuItem(
-                                    text = { Text("备份与导出") },
-                                    leadingIcon = { Icon(Icons.Filled.Backup, contentDescription = null) },
-                                    onClick = { showMoreMenu = false; navigate(Page.Backup) },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("模型管理") },
-                                    leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                                    onClick = { showMoreMenu = false; navigate(Page.ModelManage) },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("识别引擎") },
-                                    leadingIcon = { Icon(Icons.Filled.Cloud, contentDescription = null) },
-                                    onClick = { showMoreMenu = false; navigate(Page.CloudSettings) },
-                                )
-                                // 票 31：检查更新（有新版本时红点；点击直达 Release 页）
-                                DropdownMenuItem(
-                                    text = { Text("检查更新") },
-                                    leadingIcon = {
-                                        if (updateState is UpdateChecker.State.Available) {
-                                            BadgedBox(badge = { Badge() }) {
-                                                Icon(Icons.Filled.SystemUpdate, contentDescription = null)
-                                            }
-                                        } else {
-                                            Icon(Icons.Filled.SystemUpdate, contentDescription = null)
-                                        }
-                                    },
-                                    onClick = {
-                                        showMoreMenu = false
-                                        val s = updateState
-                                        if (s is UpdateChecker.State.Available) showUpdateDialog = true
-                                        else checkUpdate(manual = true)
-                                    },
-                                )
-                            }
                         }
+
                     },
                 )
             },
+            bottomBar = {
+                val mainPage = current is Page.Ledger || current is Page.Summary || current is Page.ImportQueue || current is Page.Settings
+                if (mainPage) {
+                    val destinations = listOf(
+                        Triple(Page.Ledger, Icons.AutoMirrored.Outlined.MenuBook, "账目"),
+                        Triple(Page.Summary, Icons.Outlined.PieChart, "汇总"),
+                        Triple(Page.ImportQueue, Icons.Outlined.Queue, "队列"),
+                        Triple(Page.Settings, Icons.Outlined.Settings, "设置"),
+                    )
+                    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+                        Row(
+                            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            destinations.forEach { (destination, icon, label) ->
+                                val selected = current == destination
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable {
+                                        pageStack.clear()
+                                        pageStack.add(Page.Ledger)
+                                        if (destination !is Page.Ledger) pageStack.add(destination)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                ) {
+                                    Column(
+                                        Modifier.heightIn(min = 56.dp).padding(vertical = 8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        BadgedBox(badge = {
+                                            if (destination is Page.ImportQueue) {
+                                                val count = queueItems.sumOf { ((it.state as? io.github.pnickzhangq.photoledger.data.ImportState.Done)?.let { s -> s.drafts.size - s.confirmed.size }) ?: 0 }
+                                                if (count > 0) Badge { Text(count.toString()) }
+                                            }
+                                        }) { Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp)) }
+                                        Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
+                                    }
+                                }
+                            }
+                            Button(onClick = ::launchGalleryPick, shape = RoundedCornerShape(12.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
+                                Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
+                                Text("导入截图", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                }
+            },
             floatingActionButton = {
-                when (current) {
-                    // 主操作：相册选取照片进导入队列（手工记账已删，导入即全部入口）
-                    is Page.Ledger -> FloatingActionButton(onClick = ::launchGalleryPick) {
-                        Icon(Icons.Filled.AddPhotoAlternate, contentDescription = "导入截图")
-                    }
-                    is Page.CategoryManage -> FloatingActionButton(onClick = { showAddCategoryDialog = true }) {
-                        Icon(Icons.Filled.Add, contentDescription = "新增类别")
-                    }
-                    else -> {}
+                if (current is Page.CategoryManage) FloatingActionButton(onClick = { showAddCategoryDialog = true }) {
+                    Icon(Icons.Filled.Add, contentDescription = "新增类别")
                 }
             },
         ) { padding ->
@@ -605,13 +584,79 @@ class MainActivity : ComponentActivity() {
                         searching = searching,
                         searchQuery = searchQuery,
                         listState = ledgerListState,
+                        overviewMonths = monthTotals,
+                        selectedMonth = currentMonth,
+                        onMonthChange = {
+                            currentMonth = it
+                            ledgerAllMonths = false
+                        },
+                        categories = categoryNames,
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        selectedCategory = ledgerCategory,
+                        onCategoryChange = { ledgerCategory = it },
+                        allMonths = ledgerAllMonths,
+                        onAllMonthsChange = { ledgerAllMonths = it },
                     )
                     is Page.ImportQueue -> ImportQueueScreen(
                         items = queueItems,
                         onImportFromGallery = ::launchGalleryPick,
                         onConfirmDraft = ::confirmFromQueue,
                         onConfirmAll = ::confirmAllFromQueue,
+                        onReviewDraft = { item, index -> navigate(Page.QueueReview(item, index)) },
                     )
+                    is Page.Settings -> SettingsScreen(
+                        cloudEnabled = cloudPrefs.config().engine == RecognitionEngine.CLOUD,
+                        updateAvailable = updateState is UpdateChecker.State.Available,
+                        appearance = appearance,
+                        onAppearanceChange = {
+                            appearance = it
+                            getSharedPreferences("ui", MODE_PRIVATE).edit().putString("appearance", it).apply()
+                        },
+                        onEngine = { navigate(Page.CloudSettings) },
+                        onModels = { navigate(Page.ModelManage) },
+                        onCategories = { navigate(Page.CategoryManage) },
+                        onBackup = { navigate(Page.Backup) },
+                        onUpdate = {
+                            if (updateState is UpdateChecker.State.Available) showUpdateDialog = true
+                            else checkUpdate(manual = true)
+                        },
+                    )
+                    is Page.QueueReview -> {
+                        val live = queueItems.firstOrNull { it.hash == p.item.hash && it.state is io.github.pnickzhangq.photoledger.data.ImportState.Done }
+                        val done = live?.state as? io.github.pnickzhangq.photoledger.data.ImportState.Done
+                        val draft = done?.drafts?.getOrNull(p.index)
+                        if (draft != null && p.index !in done.confirmed) {
+                            DraftConfirmScreen(
+                                draft = draft.copy(datePaid = draft.datePaid.ifBlank { live.fallbackDate ?: java.time.LocalDate.now().toString() }),
+                                photoPath = null,
+                                photoBytes = live.bytes,
+                                categories = categoryNames,
+                                onConfirm = { form ->
+                                    lifecycleScope.launch {
+                                        try {
+                                            val amount = form.amountPaid.toDoubleOrNull()
+                                            require(amount != null && amount.isFinite() && amount > 0 && amount <= 9999999.99) { "请填写有效的实付款金额" }
+                                            java.time.LocalDate.parse(form.datePaid)
+                                            require(form.category.isNotBlank()) { "类别不能为空" }
+                                            ensureImportQueue().confirmDraft(live, p.index, draft.copy(
+                                                merchant = form.merchant, content = form.content, amountPaid = amount,
+                                                datePaid = form.datePaid, category = form.category,
+                                            ))
+                                            goBack()
+                                        } catch (e: Exception) {
+                                            if (e is kotlinx.coroutines.CancellationException) throw e
+                                            Toast.makeText(this@MainActivity, e.message ?: "保存失败", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                },
+                                onDiscard = ::goBack,
+                            )
+                        } else {
+                            Text("这条提取结果已入账，请返回账目列表编辑。", Modifier.padding(24.dp))
+                            TextButton(onClick = ::goBack) { Text("返回") }
+                        }
+                    }
                     is Page.Confirm -> DraftConfirmScreen(
                         draft = p.draft,
                         photoPath = p.photoPath,
@@ -644,13 +689,12 @@ class MainActivity : ComponentActivity() {
                         monthTotals = monthTotals,
                         categoryTotals = currentCategoryTotals,
                         currentMonth = currentMonth,
+                        onMonthChange = { currentMonth = it },
                         entries = entries,
                         onEntryClick = { navigate(Page.Detail(it.id)) },
                         listState = summaryListState,
                         expandedCategory = summaryExpandedCategory,
                         onExpandedCategoryChange = { summaryExpandedCategory = it },
-                        expandedMonth = summaryExpandedMonth,
-                        onExpandedMonthChange = { summaryExpandedMonth = it },
                     )
                     is Page.ModelManage -> ModelManageScreen(
                         modelFile = litertlmPath?.let(::File)?.takeIf(File::exists),
@@ -957,12 +1001,25 @@ class MainActivity : ComponentActivity() {
 
     /** 队列 Done 项逐单入账（一图多单）。无日期草稿由队列层自动填导入当天。 */
     private fun confirmFromQueue(item: io.github.pnickzhangq.photoledger.data.ImportItem, index: Int) {
-        lifecycleScope.launch { ensureImportQueue().confirmDraft(item, index) }
+        lifecycleScope.launch {
+            try {
+                if (ensureImportQueue().confirmDraft(item, index) != null) Toast.makeText(this@MainActivity, "已入账，可在账目详情修改", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Toast.makeText(this@MainActivity, e.message ?: "入账失败，请重试", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     /** 队列 Done 项全部入账。 */
     private fun confirmAllFromQueue(item: io.github.pnickzhangq.photoledger.data.ImportItem) {
-        lifecycleScope.launch { ensureImportQueue().confirmAll(item) }
+        lifecycleScope.launch {
+            try { ensureImportQueue().confirmAll(item) }
+            catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Toast.makeText(this@MainActivity, e.message ?: "入账失败，请重试", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     // ---- 冒烟链路（票04/05，协程）----

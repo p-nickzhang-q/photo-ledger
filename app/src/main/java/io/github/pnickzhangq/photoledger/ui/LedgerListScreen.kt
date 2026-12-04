@@ -6,6 +6,22 @@ package io.github.pnickzhangq.photoledger.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +38,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,73 +70,94 @@ fun LedgerListScreen(
     searchQuery: String = "",
     // 票 34：滚动位置由外层持有——进详情时本页离开组合，默认 state 会随之销毁跳回顶部
     listState: LazyListState = rememberLazyListState(),
+    overviewMonths: List<MonthTotal> = monthTotals,
+    selectedMonth: String = java.time.LocalDate.now().toString().take(7),
+    onMonthChange: (String) -> Unit = {},
+    categories: List<String> = emptyList(),
+    query: String = searchQuery,
+    onQueryChange: (String) -> Unit = {},
+    selectedCategory: String? = null,
+    onCategoryChange: (String?) -> Unit = {},
+    allMonths: Boolean = false,
+    onAllMonthsChange: (Boolean) -> Unit = {},
 ) {
-    if (entries.isEmpty()) {
-        if (searching) {
-            // 搜索无匹配：不出导入按钮（与「还没有账目」空态语义不同）
-            Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text("没有匹配「$searchQuery」的账目", style = MaterialTheme.typography.bodyMedium)
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(emptyHint, style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onImportFromGallery, Modifier.padding(top = 16.dp)) {
-                    Text("从相册导入截图")
-                }
-            }
+    val visibleEntries = remember(entries, selectedCategory, allMonths, selectedMonth) {
+        entries.filter {
+            (selectedCategory == null || it.category == selectedCategory) &&
+                (allMonths || it.datePaid.startsWith(selectedMonth))
         }
-        return
     }
-    Column(Modifier.fillMaxSize()) {
-        if (searching) {
-            Text(
-                "共 ${entries.size} 条结果",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    val filtered = searching || selectedCategory != null
+    val totalsByMonth = remember(visibleEntries, monthTotals, filtered) {
+        (if (filtered) io.github.pnickzhangq.photoledger.data.searchMonthTotals(visibleEntries) else monthTotals).associateBy { it.month }
+    }
+    val rows = remember(visibleEntries) {
+        buildList {
+            var lastMonth: String? = null
+            visibleEntries.forEach { entry ->
+                val month = entry.datePaid.take(7)
+                if (month != lastMonth) {
+                    add(LedgerRow.Header(month, withPerforation = lastMonth != null))
+                    lastMonth = month
+                }
+                add(LedgerRow.Item(entry))
+            }
+        }
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(), state = listState,
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+    ) {
+        item(key = "overview") {
+            PageHeading("我的账本。", "把日常，记清楚。")
+            Spacer(Modifier.height(24.dp))
+            MonthlyOverview(overviewMonths, selectedMonth, onMonthChange)
+            Spacer(Modifier.height(32.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("账目明细", style = MaterialTheme.typography.titleMedium)
+                    Text(if (allMonths) "全部月份" else formatMonth(selectedMonth), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { onAllMonthsChange(!allMonths) }) { Text(if (allMonths) "只看当前月" else "查看全部月份", style = MaterialTheme.typography.labelMedium) }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+        item(key = "search") {
+            OutlinedTextField(
+                value = query, onValueChange = onQueryChange,
+                placeholder = { Text("内容 / 商家 / 类别 / 金额 / 日期", style = MaterialTheme.typography.bodySmall) },
+                leadingIcon = { Icon(Icons.Outlined.Search, "搜索") },
+                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { onQueryChange("") }) { Icon(Icons.Outlined.Close, "清除搜索") } },
+                singleLine = true, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
             )
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (listOf<String?>(null) + categories).forEach { category ->
+                    FilterChip(
+                        selected = selectedCategory == category, onClick = { onCategoryChange(category) },
+                        label = { Text(category ?: "全部") }, modifier = Modifier.heightIn(min = 44.dp),
+                    )
+                }
+            }
+            if (filtered) Text("共 ${visibleEntries.size} 条结果", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        val totalsByMonth = remember(monthTotals) { monthTotals.associateBy { it.month } }
-        // 月份分组：entries 已按 date_paid DESC 排序，月份变化处插标题（月内倒序天然保持）。
-        // 撕票虚线画在月头顶部（首组除外）——结构即信息：虚线只出现在月份分组处。
-        // 注意不要给虚线单独发 LazyColumn 行：data object 单例的 indexOf 会让 key 重复（真机崩溃前科）。
-        val rows = remember(entries) {
-            buildList {
-                var lastMonth: String? = null
-                entries.forEach { entry ->
-                    val month = entry.datePaid.take(7)
-                    if (month != lastMonth) {
-                        add(LedgerRow.Header(month, withPerforation = lastMonth != null))
-                        lastMonth = month
-                    }
-                    add(LedgerRow.Item(entry))
+        if (visibleEntries.isEmpty()) {
+            item(key = "empty") {
+                Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Icon(Icons.Outlined.Image, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
+                    Text(if (filtered) "没有匹配的账目" else "账本还空着", style = MaterialTheme.typography.titleMedium)
+                    Text(if (filtered) "试试其他关键词或类别" else "从订单截图开始，记下生活的一笔。", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!filtered) Button(onClick = onImportFromGallery) { Text("从相册导入截图") }
                 }
             }
         }
-        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-            items(
-                rows,
-                key = {
-                    when (it) {
-                        is LedgerRow.Header -> "h-${it.month}"
-                        is LedgerRow.Item -> "e-${it.entry.id}"
-                    }
-                },
-                contentType = { if (it is LedgerRow.Header) "header" else "entry" },
-            ) { row ->
-                when (row) {
-                    is LedgerRow.Header -> MonthHeader(row.month, totalsByMonth[row.month], row.withPerforation)
-                    is LedgerRow.Item -> EntryRow(row.entry, thumbDir, photoDir, onEntryClick)
-                }
+        items(rows, key = { when (it) { is LedgerRow.Header -> "h-${it.month}"; is LedgerRow.Item -> "e-${it.entry.id}" } }) { row ->
+            when (row) {
+                is LedgerRow.Header -> MonthHeader(row.month, totalsByMonth[row.month], row.withPerforation)
+                is LedgerRow.Item -> EntryRow(row.entry, thumbDir, photoDir, onEntryClick)
             }
+        }
+        item(key = "footer") {
+            Text("让记录回归简单 / 拾账", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 32.dp))
         }
     }
 }
@@ -137,7 +176,7 @@ private fun MonthHeader(month: String, total: MonthTotal?, withPerforation: Bool
             modifier = Modifier
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(vertical = 16.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             Text(
@@ -191,7 +230,7 @@ private fun EntryRow(entry: Entry, thumbDir: File, photoDir: File, onEntryClick:
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEntryClick(entry) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(vertical = 16.dp),
     ) {
                 // 缩略图：优先 thumbs 文件；队列确认的历史条目无缩略图时回退原图
                 // （Coil size(128) 降采样解码，不整图进内存）。两者皆无（手工无图）占位。
@@ -208,10 +247,10 @@ private fun EntryRow(entry: Entry, thumbDir: File, photoDir: File, onEntryClick:
                             .build(),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
                     )
                 } else {
-                    Text("📒", modifier = Modifier.size(width = 44.dp, height = 44.dp))
+                    Icon(Icons.Outlined.Image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(8.dp)).padding(12.dp))
                 }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // 方案 A：主标题具体内容优先（回退商家→类别）；商家中行、日期·类别末行

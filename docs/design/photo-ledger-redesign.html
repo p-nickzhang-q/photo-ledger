@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F8F2">
+  <title>拾账 · UI 设计预览</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600&display=swap');
+    :root {
+      --paper: #F7F8F2;
+      --white: #FFFFFF;
+      --ink: #202D26;
+      --muted: #606B63;
+      --green: #254F3D;
+      --deep: #193C2C;
+      --sage: #E8EEE4;
+      --line: #DCE2D7;
+      --mint: #C4D7B2;
+      --olive: #889C64;
+      --sand: #D9C6A0;
+      --clay: #AE775B;
+      --stone: #9BABA0;
+      --error: #9D4236;
+      --on-green: #FFFFFF;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --shadow: 0 2px 4px rgb(32 45 38 / 3%), 0 16px 40px rgb(32 45 38 / 5%);
+      --body: 'DM Sans', 'Noto Sans SC', sans-serif;
+      --serif: 'Noto Serif SC', serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 14px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; color: inherit; }
+    button, input, select { -webkit-tap-highlight-color: transparent; }
+    button { border: 0; background: none; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button, a, input, select { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--olive); outline-offset: 4px; }
+    input:focus-visible, select:focus-visible { outline-offset: 0; }
+    h1, h2, h3, p { margin: 0; }
+    svg { display: inline-block; width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .number { font-family: 'DM Sans', 'Noto Sans SC', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+    .muted { color: var(--muted); }
+    .eyebrow { font-size: 12px; letter-spacing: .16em; font-weight: 600; }
+    .app-shell { min-height: 100vh; }
+    .sidebar { width: 224px; position: fixed; inset: 0 auto 0 0; z-index: 5; padding: 40px 24px 24px; border-right: 1px solid var(--line); background: var(--paper); display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand-mark { height: 48px; width: 48px; border-radius: 12px; display: block; overflow: hidden; flex-shrink: 0; }
+    .brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .brand-name { font-size: 22px; font-weight: 600; letter-spacing: .12em; }
+    .mobile-brand { display: none; }
+    .brand-caption { font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+    .nav-label { font-size: 12px; color: var(--muted); margin: 56px 12px 16px; letter-spacing: .12em; }
+    .desktop-nav { display: grid; gap: 8px; }
+    .nav-button { display: flex; gap: 16px; align-items: center; min-height: 48px; padding: 12px 16px; width: 100%; border-radius: 12px; color: var(--muted); text-align: left; white-space: nowrap; transition: background 200ms, color 200ms; }
+    .nav-button:hover { background: var(--sage); color: var(--green); }
+    .nav-button.active { background: var(--sage); color: var(--green); font-weight: 600; }
+    .nav-button .nav-count { margin-left: auto; font-size: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; }
+    .sidebar-bottom { margin-top: auto; padding-top: 64px; }
+    .local-note { padding: 20px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, var(--sage), transparent); }
+    .local-note svg { color: var(--green); margin-bottom: 12px; }
+    .local-note strong { display: block; font-size: 13px; font-weight: 500; }
+    .local-note p { color: var(--muted); margin-top: 8px; font-size: 12px; line-height: 1.9; }
+    .edition { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding: 24px 8px 0; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+    main { margin-left: 224px; padding: 40px clamp(24px, 4vw, 64px) 32px; max-width: 1680px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 40px; }
+    .heading-kicker { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .heading-kicker::before { content: ''; display: inline-block; width: 16px; height: 1px; background: var(--olive); }
+    h1 { font-size: clamp(25px, 2.3vw, 34px); font-weight: 500; letter-spacing: -.04em; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .pill { font-size: 12px; color: var(--green); background: var(--sage); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+    .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 12px; font-weight: 500; transition: transform 200ms, background 200ms; }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { color: var(--on-green); background: var(--green); }
+    .btn-primary:hover { background: var(--deep); }
+    .btn-secondary { background: var(--sage); color: var(--green); }
+    .btn-outline { border: 1px solid var(--line); background: var(--white); }
+    .icon-button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; }
+    .icon-button:hover { background: var(--sage); }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(272px, 1fr); gap: 24px; margin-bottom: 32px; }
+    .balance-card { position: relative; overflow: hidden; color: var(--on-green); background: var(--green); padding: 28px 32px; border-radius: 20px; min-height: 240px; animation: reveal 500ms ease both; }
+    .balance-card::after { content: ''; position: absolute; width: 240px; height: 240px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 50%; right: -72px; top: -72px; box-shadow: 0 0 0 32px rgb(255 255 255 / 3%), 0 0 0 64px rgb(255 255 255 / 3%), 0 0 0 96px rgb(255 255 255 / 2%); pointer-events: none; }
+    .balance-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+    .balance-label { display: flex; gap: 8px; align-items: center; color: var(--on-green); font-size: 13px; }
+    .balance-label svg { width: 16px; height: 16px; }
+    .month-picker { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+    .month-picker select { min-height: 44px; background: transparent; color: var(--on-green); border: 1px solid rgb(255 255 255 / 24%); padding: 8px 36px 8px 12px; border-radius: 12px; appearance: none; cursor: pointer; font-size: 12px; }
+    .month-picker option { color: var(--ink); background: var(--paper); }
+    .month-picker svg { pointer-events: none; position: absolute; right: 12px; width: 16px; height: 16px; }
+    .balance-amount { position: relative; z-index: 1; margin: 8px 0 16px; font-size: clamp(40px, 4.5vw, 58px); line-height: 1.25; font-weight: 500; letter-spacing: -.05em; white-space: nowrap; }
+    .balance-amount .currency { font-size: .47em; vertical-align: baseline; padding-right: 8px; font-weight: 400; }
+    .balance-amount .cents { font-size: .63em; }
+    .balance-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 18%); color: var(--on-green); position: relative; z-index: 1; font-size: 12px; }
+    .change { display: inline-flex; align-items: center; gap: 4px; color: var(--on-green); }
+    .change svg { width: 16px; height: 16px; }
+    .import-card { border: 1px solid var(--line); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(ellipse at 100% 0, var(--sage), transparent 70%); animation: reveal 500ms 70ms ease both; }
+    .import-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .import-card h2 { font: 500 clamp(19px, 1.6vw, 23px)/1.55 var(--serif); letter-spacing: -.02em; }
+    .import-card p { font-size: 12px; color: var(--muted); margin-top: 8px; max-width: 220px; line-height: 1.85; }
+    .mini-receipt { width: 64px; height: 76px; color: var(--green); transform: rotate(9deg); flex-shrink: 0; }
+    .import-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 20px; }
+    .text-button { min-height: 44px; color: var(--green); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 0; }
+    .text-button svg { width: 16px; height: 16px; }
+    .import-tip { font-size: 12px; color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(272px, 1fr); gap: 32px; align-items: start; }
+    .ledger-column { min-width: 0; animation: reveal 500ms 140ms ease both; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    h2 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+    .section-heading h2 span { margin-left: 8px; font-size: 12px; color: var(--muted); font-weight: 400; }
+    .manual-button { color: var(--muted); font-size: 12px; min-height: 44px; padding: 8px 0 8px 12px; display: inline-flex; align-items: center; gap: 4px; }
+    .manual-button svg { width: 16px; height: 16px; }
+    .search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .search-box { display: flex; align-items: center; gap: 8px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; flex: 1; min-width: 0; }
+    .search-box svg { color: var(--muted); width: 20px; height: 20px; }
+    .search-box input { width: 100%; min-width: 0; background: transparent; border: 0; min-height: 48px; color: var(--ink); padding: 8px 0; font-size: 13px; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    .search-box:focus-within { outline: 2px solid var(--olive); outline-offset: 2px; }
+    .search-box input:focus-visible { outline: 0; }
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; }
+    .filter { flex-shrink: 0; min-height: 44px; border-radius: 999px; padding: 8px 16px; font-size: 12px; color: var(--muted); border: 1px solid transparent; transition: background 200ms; }
+    .filter.active { background: var(--sage); color: var(--green); font-weight: 500; border-color: var(--line); }
+    .filter:hover { background: var(--sage); }
+    .day-header { display: flex; align-items: center; justify-content: space-between; margin: 16px 0 4px; padding: 0 0 8px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); }
+    .entry { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px 0; border-radius: 12px; transition: background 200ms; }
+    .entry:hover { background: var(--sage); }
+    .category-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--sage); color: var(--green); flex-shrink: 0; }
+    .category-icon[data-category="餐饮"] { color: var(--clay); background: var(--white); border: 1px solid var(--line); }
+    .category-icon[data-category="交通"] { color: var(--muted); background: var(--white); border: 1px solid var(--line); }
+    .entry-info { flex: 1; min-width: 0; }
+    .entry-title { display: block; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .entry-merchant { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .entry-value { text-align: right; flex-shrink: 0; }
+    .entry-amount { display: block; font-size: 18px; font-weight: 600; }
+    .entry-amount small { font-size: 12px; font-weight: 400; margin-right: 4px; color: var(--muted); }
+    .entry-category { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .list-foot { color: var(--muted); font-size: 12px; text-align: center; border-top: 1px dashed var(--line); margin-top: 16px; padding: 24px 0; }
+    .empty { padding: 48px 24px; text-align: center; color: var(--muted); }
+    .empty svg { margin-bottom: 16px; }
+    .insights { animation: reveal 500ms 210ms ease both; }
+    .insight-panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    .insight-panel .section-heading { margin-bottom: 24px; }
+    .insight-panel h2 { font-size: 15px; }
+    .subtle-label { color: var(--muted); font-size: 12px; }
+    .donut-wrap { display: grid; place-items: center; margin: 0 auto 24px; }
+    .donut { width: 172px; height: 172px; position: relative; border-radius: 50%; background: conic-gradient(var(--green) 0% 43.44%, var(--olive) 43.44% 69.67%, var(--sand) 69.67% 81.15%, var(--clay) 81.15% 91.77%, var(--stone) 91.77% 96.29%, var(--mint) 96.29% 100%); }
+    .donut::before { content: ''; position: absolute; inset: 16px; background: var(--white); border-radius: 50%; }
+    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 12px; color: var(--muted); }
+    .donut-center strong { color: var(--ink); font-size: 28px; font-weight: 500; margin-bottom: 0; }
+    .legend { display: grid; gap: 0; }
+    .legend-row { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; font-size: 12px; border-radius: 8px; text-align: left; }
+    .legend-row:hover { background: var(--paper); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 3px; background: var(--dot); flex-shrink: 0; }
+    .legend-name { flex: 1; }
+    .legend-amount { font-size: 13px; }
+    .legend-pct { color: var(--muted); min-width: 40px; text-align: right; }
+    .insight-link { width: 100%; justify-content: space-between; margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .quiet-note { margin-top: 20px; padding: 0 4px; display: flex; gap: 12px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .quiet-note svg { width: 20px; height: 20px; color: var(--olive); margin-top: 4px; }
+    .page-footer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--muted); }
+    .mobile-nav, .mobile-import { display: none; }
+    .summary-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .stat-cell { border: 1px solid var(--line); border-radius: 16px; padding: 24px; background: var(--white); }
+    .stat-cell strong { display: block; margin-top: 8px; color: var(--green); font-size: 28px; font-weight: 500; }
+    .stat-cell p { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .summary-copy { font: 500 clamp(20px, 2vw, 26px)/1.7 var(--serif); margin-bottom: 24px; }
+    .summary-copy span { color: var(--green); }
+    .settings-panel { max-width: 800px; }
+    .settings-group { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 8px 24px; margin-bottom: 24px; }
+    .settings-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 0; min-height: 80px; text-align: left; }
+    .settings-row + .settings-row { border-top: 1px solid var(--line); }
+    .settings-row > svg:first-child { color: var(--green); }
+    .settings-row > div { flex: 1; }
+    .settings-row strong { font-size: 14px; font-weight: 500; display: block; }
+    .settings-row small { color: var(--muted); font-size: 12px; display: block; margin-top: 4px; }
+    .settings-row > svg:last-child { width: 16px; color: var(--muted); }
+    .settings-heading { margin: 32px 0 16px; font-size: 12px; color: var(--muted); }
+    .settings-heading:first-child { margin-top: 0; }
+    .settings-notice { padding: 24px; border: 1px dashed var(--line); border-radius: 16px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+    [hidden] { display: none !important; }
+    dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 0; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgb(25 60 44 / 32%); backdrop-filter: blur(4px); }
+    dialog[open] { animation: modal-in 280ms var(--spring) both; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 24px 24px 16px; }
+    .modal-header h2 { font-size: 20px; }
+    .modal-body { padding: 0 24px 24px; }
+    .modal-intro { color: var(--muted); font-size: 13px; margin-bottom: 24px; line-height: 1.9; }
+    .dropzone { position: relative; border: 1px dashed var(--olive); border-radius: 16px; background: var(--sage); padding: 32px 24px; text-align: center; display: block; cursor: pointer; }
+    .dropzone:focus-within { outline: 3px solid var(--olive); outline-offset: 4px; }
+    .dropzone svg { display: block; width: 32px; height: 32px; margin: 0 auto 16px; color: var(--green); }
+    .dropzone strong { display: block; font-weight: 500; }
+    .dropzone small { display: block; color: var(--muted); margin-top: 8px; }
+    .dropzone input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    .file-previews { display: flex; gap: 8px; margin: 16px 0; overflow-x: auto; }
+    .file-previews img { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+    .demo-notice { background: var(--sage); border-radius: 12px; padding: 12px 16px; font-size: 12px; color: var(--green); margin: 20px 0; line-height: 1.8; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+    .modal-actions .btn { flex: 1; }
+    .detail-amount { text-align: center; padding: 8px 0 24px; border-bottom: 1px dashed var(--line); margin-bottom: 24px; }
+    .detail-amount small { font-size: 12px; display: block; color: var(--muted); margin-bottom: 8px; }
+    .detail-amount strong { font-size: 44px; color: var(--green); font-weight: 500; }
+    .form-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+    .field { display: grid; gap: 8px; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field > span { font-size: 12px; color: var(--muted); }
+    .field input, .field select { width: 100%; border: 1px solid var(--line); background: var(--white); color: var(--ink); border-radius: 12px; min-height: 48px; padding: 12px; min-width: 0; }
+    .form-error { color: var(--error); font-size: 12px; margin-top: 12px; }
+    .original-photo { width: 100%; max-height: 320px; object-fit: contain; background: var(--sage); border-radius: 12px; margin-top: 16px; }
+    .toast { position: fixed; bottom: 32px; left: 50%; z-index: 30; max-width: calc(100vw - 32px); transform: translate(-50%, 16px); padding: 12px 24px; border-radius: 12px; background: var(--deep); color: var(--on-green); box-shadow: var(--shadow); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 240ms, transform 240ms; text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .page-back { padding: 0; min-height: 44px; }
+    .compact-select { min-height: 44px; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--white); color: var(--ink); }
+    .mobile-tab { position: relative; }
+    .mobile-badge { position: absolute; top: 0; right: 4px; padding: 0 4px; font-size: 12px; color: var(--green); }
+    .queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 352px), 1fr)); gap: 20px; margin-top: 20px; }
+    .queue-card { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+    .queue-header { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+    .queue-header > div { flex: 1; min-width: 0; }
+    .queue-header h3 { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+    .queue-header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .photo-thumb { display: grid; place-items: center; width: 48px; height: 64px; border: 1px solid var(--line); background: var(--sage); border-radius: 8px; flex-shrink: 0; overflow: hidden; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .entry .photo-thumb { width: 44px; height: 52px; }
+    .queue-draft { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+    .queue-draft > div { min-width: 0; }
+    .queue-draft-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex-shrink: 0; margin-left: auto; }
+    .queue-draft-actions .text-button { padding: 8px; font-size: 12px; }
+    .queue-card .btn svg, .queue-draft-actions svg { width: 16px; height: 16px; }
+    .queue-card .status-tag { display: inline-flex; align-items: center; gap: 4px; }
+    .queue-card .status-tag svg { width: 16px; height: 16px; }
+    .queue-draft strong { display: block; font-weight: 500; font-size: 14px; }
+    .queue-draft small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .status-tag { font-size: 12px; border-radius: 999px; background: var(--sage); color: var(--green); padding: 4px 8px; display: inline-block; }
+    .status-failed, .danger { color: var(--error); }
+    .queue-note { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 12px 0; }
+    .queue-note.warning, .review-warning { color: var(--error); }
+    .queue-card .btn { font-size: 12px; padding: 8px 12px; min-height: 44px; }
+    .queue-card > .btn { width: 100%; margin-top: 12px; }
+    .segmented { display: flex; gap: 8px; flex-wrap: wrap; }
+    .month-header { margin: 24px 0 8px; padding-top: 20px; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .month-header strong { font-size: 15px; font-weight: 600; }
+    .month-header span { font-size: 12px; color: var(--muted); text-align: right; }
+    .month-header:first-child { border-top: none; margin-top: 8px; padding-top: 8px; }
+    .entry-meta { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
+    .drilldown { padding: 8px 12px 12px; border-left: 2px solid var(--line); background: var(--paper); border-radius: 0 12px 12px 0; }
+    .drilldown .entry { padding: 12px 0; }
+    .drilldown .entry-title { font-size: 13px; }
+    .drilldown .entry-amount { font-size: 15px; }
+    .summary-expand { width: 100%; text-align: left; }
+    .category-row { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .category-row:last-child { border: 0; }
+    .category-row > strong { font-weight: 500; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .category-row .icon-button { color: var(--muted); }
+    .category-row .danger { color: var(--error); }
+    .category-row.dragging { opacity: .45; }
+    .drag-handle { cursor: grab; touch-action: none; }
+    .category-row .row-order { display: flex; }
+    .quick-categories { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quick-categories button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
+    .quick-categories button.active { background: var(--sage); color: var(--green); }
+    .engine-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .engine-option { display: flex; flex-direction: column; align-items: flex-start; padding: 24px; border: 1px solid var(--line); border-radius: 16px; text-align: left; min-height: 164px; background: var(--white); }
+    .engine-option.selected { border: 2px solid var(--green); padding: 24px; background: var(--sage); }
+    .engine-option svg { color: var(--green); margin-bottom: 16px; }
+    .engine-option strong { font-weight: 500; }
+    .engine-option span { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.8; }
+    fieldset { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; }
+    fieldset:disabled { opacity: .55; }
+    .input-action { display: flex; gap: 12px; align-items: center; }
+    .input-action .text-button { flex-shrink: 0; }
+    .check-row { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 20px 0; font-size: 13px; cursor: pointer; }
+    .check-row input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--green); }
+    .check-row strong { display: block; font-weight: 500; }
+    .check-row small { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .backup-block { margin: 24px 0; }
+    .backup-block > svg { margin-bottom: 16px; color: var(--green); }
+    .backup-block h2 { margin-bottom: 12px; }
+    .backup-block > p { color: var(--muted); font-size: 13px; margin-bottom: 20px; line-height: 1.9; }
+    .button-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .file-button { position: relative; overflow: hidden; cursor: pointer; }
+    .file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .file-button:focus-within { outline: 3px solid var(--olive); outline-offset: 4px; }
+    .model-status { background: var(--sage); padding: 20px; border-radius: 16px; margin-bottom: 20px; }
+    .model-status h2 { font-size: 17px; margin-bottom: 8px; }
+    .model-status p { color: var(--muted); font-size: 12px; }
+    .model-status .button-row { margin-top: 16px; }
+    .download-meter { width: 100%; height: 8px; accent-color: var(--green); margin: 16px 0; }
+    .source-option { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 13px; cursor: pointer; }
+    .source-option input { width: 1.25rem; height: 1.25rem; accent-color: var(--green); }
+    .stack-actions { display: grid; gap: 12px; }
+    .photo-open { display: block; width: 100%; padding: 0; min-height: 48px; color: var(--green); font-size: 12px; margin-top: 16px; }
+    .photo-open .original-photo { margin-top: 0; display: block; }
+    .photo-open span { display: block; padding: 12px; }
+    .photo-dialog { width: calc(100vw - 32px); height: calc(100dvh - 32px); max-width: none; padding: 0; overflow: hidden; }
+    .viewer-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; gap: 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+    .photo-stage { height: calc(100% - 152px); display: grid; place-items: center; overflow: hidden; touch-action: none; background: var(--sage); cursor: grab; }
+    .photo-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; pointer-events: none; }
+    .viewer-tools { display: flex; justify-content: center; align-items: center; padding: 16px; gap: 12px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); font-family: ui-monospace, monospace; }
+    [data-theme="dark"] { color-scheme: dark; --paper: #202D26; --white: #193C2C; --ink: #F7F8F2; --muted: #C4D7B2; --green: #C4D7B2; --deep: #193C2C; --sage: #254F3D; --line: #606B63; --olive: #D9C6A0; --error: #E58A70; --on-green: #202D26; }
+    [data-theme="dark"] .balance-card { background: var(--deep); color: var(--ink); }
+    [data-theme="dark"] .balance-card .balance-label, [data-theme="dark"] .balance-bottom, [data-theme="dark"] .balance-card select, [data-theme="dark"] .change { color: var(--ink); }
+    [data-theme="dark"] .toast { color: var(--ink); }
+    @media (max-width: 800px) {
+      .mobile-import { min-width: 96px; padding-inline: 12px; }
+      .engine-options { grid-template-columns: 1fr; gap: 12px; }
+      .engine-option { padding: 20px; min-height: 140px; }
+      .engine-option.selected { padding: 20px; }
+      .queue-grid { grid-template-columns: 1fr; }
+      .category-row { flex-wrap: wrap; }
+      .category-row .row-order .icon-button { min-width: 44px; }
+      #categories-page .settings-group { padding-inline: 12px; }
+      #models-page .section-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .entry-title { font-size: 14px; }
+      .entry .photo-thumb { width: 40px; height: 48px; }
+      .entry-amount { font-size: 17px; }
+      .queue-card { padding: 16px; }
+      .mobile-tab { min-width: 0; font-size: 12px; }
+      .mobile-nav { gap: 4px; padding-inline: 8px; }
+      .mobile-import svg { width: 20px; }
+      #queue-page > .section-heading { align-items: flex-start; }
+      #queue-page > .section-heading h2 { font-size: 17px; }
+      #queue-page > .section-heading .btn { flex-shrink: 0; padding-inline: 12px; }
+    }
+    @keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (min-width: 1680px) { main { margin-right: auto; margin-left: max(224px, calc((100vw - 1680px) / 2 + 224px)); } }
+    @media (max-width: 1100px) {
+      .sidebar { width: 192px; padding: 32px 16px 24px; }
+      main { margin-left: 192px; padding: 32px 24px; }
+      .overview-grid, .workspace { grid-template-columns: minmax(0, 1.45fr) minmax(256px, 1fr); gap: 24px; }
+      .balance-card { padding: 24px; }
+      .balance-bottom { flex-wrap: wrap; }
+      .import-card { padding: 20px; }
+      .mini-receipt { width: 48px; height: 64px; }
+      .insight-panel { padding: 20px; }
+    }
+    @media (max-width: 800px) {
+      .sidebar { display: none; }
+      main { margin: 0; padding: 24px 24px calc(120px + env(safe-area-inset-bottom)); }
+      .topbar { margin-bottom: 24px; align-items: flex-start; }
+      .mobile-brand { display: flex; margin-bottom: 20px; }
+      .mobile-brand .brand-mark { width: 44px; height: 44px; }
+      .mobile-brand .brand-name { font-size: 22px; }
+      .topbar .header-actions { padding-top: 8px; }
+      .heading-kicker { margin-bottom: 4px; }
+      .topbar .header-actions > .btn { display: none; }
+      .topbar .header-actions .pill { padding: 4px 8px; }
+      .overview-grid { display: block; margin-bottom: 24px; }
+      .balance-card { min-height: auto; padding: 24px; border-radius: 20px; }
+      .balance-amount { font-size: clamp(40px, 10vw, 52px); margin-top: 8px; margin-bottom: 16px; }
+      .balance-bottom { padding-top: 16px; flex-wrap: nowrap; }
+      .import-card { display: none; }
+      .workspace { display: block; }
+      .insights { display: none; }
+      .section-heading { margin-bottom: 12px; }
+      .search-row { margin-bottom: 8px; }
+      .filter-row { margin-bottom: 0; }
+      .day-header { margin-top: 12px; }
+      .entry { padding: 16px 0; gap: 12px; }
+      .entry-title { font-size: 14px; }
+      .entry-amount { font-size: 19px; }
+      .page-footer { margin-top: 16px; padding-top: 16px; font-size: 12px; flex-direction: column; gap: 4px; }
+      .mobile-nav { display: flex; position: fixed; bottom: 0; inset-inline: 0; z-index: 10; border-top: 1px solid var(--line); background: var(--paper); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 8px; }
+      .mobile-tab { min-height: 52px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 12px; border-radius: 12px; }
+      .mobile-tab.active { color: var(--green); background: var(--sage); }
+      .mobile-tab svg { width: 22px; height: 22px; }
+      .mobile-import { display: flex; min-width: 120px; min-height: 52px; background: var(--green); color: var(--on-green); border-radius: 12px; align-items: center; justify-content: center; gap: 8px; font-size: 13px; padding: 8px 16px; }
+      .summary-layout { grid-template-columns: 1fr; gap: 24px; }
+      .summary-stats { gap: 12px; }
+      .stat-cell { padding: 20px; }
+      .summary-copy { margin-bottom: 20px; }
+      .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+      .settings-group { padding: 4px 20px; }
+      dialog { max-height: calc(100dvh - 32px); }
+    }
+    @media (max-width: 360px) {
+      main { padding-inline: 16px; }
+      .balance-card { padding: 20px; }
+      .balance-bottom { font-size: 12px; gap: 8px; }
+      .mobile-nav { padding-inline: 8px; gap: 4px; }
+      .mobile-import { min-width: 104px; padding-inline: 12px; }
+      .entry { gap: 8px; }
+      .category-icon { width: 40px; height: 40px; }
+      .entry-amount { font-size: 17px; }
+      .filter { padding-inline: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Z"/><path d="M3 17h16M8 7h6M8 10h4M7 17v4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15v-4M12 15V7M16 15v-6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3-.7 2.3-2.4 1L3.7 6l-1.5 2.6L4 10.2v2.7l-1.8 1.5L3.7 17l2.2-.3 2.4 1L9 20h3l.7-2.3 2.4-1 2.2.3 1.5-2.6-1.8-1.5v-2.7l1.8-1.6L17.3 6l-2.2.3-2.4-1L12 3Z" transform="translate(1.5 .5)"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-6 5 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-check-all" viewBox="0 0 24 24"><path d="m2 12 4 4L16 6m-5 10 3 3L24 9"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1L20 8a3.5 3.5 0 0 0-5-5L4 14l-1 7 6-2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="m4 6 6 6 4-4 6 9m-6 0h6v-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l1 13H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M19 21V3c-4 2-5 10 0 10"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="m5 7 2-4h10l2 4 2 3v7H3v-7l2-3ZM5 7h14M6 12h2m8 0h2M6 17v3m12-3v3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7h10c4 0 6 12 2 12l-4-3H9l-4 3C1 19 3 7 7 7Z"/><path d="M8 10v4m-2-2h4m6-1h.1m2 2h.1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 1-7.9A6 6 0 0 0 6.2 9 4.5 4.5 0 0 0 7 18Z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 64 80"><path d="M9 4h46v70l-6-4-6 4-6-4-5 4-6-4-6 4-5-4-6 4V4Z" fill="var(--white)"/><path d="M20 20h24M20 28h16M20 40h24M20 49h9m8 0h7M20 58h24"/><circle cx="46" cy="12" r="9" fill="var(--mint)" stroke="var(--green)"/><path d="m42 12 3 3 5-6"/></symbol>
+</svg>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="主导航">
+    <div class="brand" aria-label="拾账"><span class="brand-mark"><img src="assets/shizhang-app-icon.png" alt="拾账 App 图标" width="48" height="48"></span><div><div class="brand-name">拾账</div><div class="brand-caption">PHOTO LEDGER</div></div></div>
+    <div class="nav-label">我的账本</div>
+    <nav class="desktop-nav">
+      <button class="nav-button active" data-page="ledger" aria-current="page"><svg aria-hidden="true"><use href="#i-book"/></svg>账目<span class="nav-count">52</span></button>
+      <button class="nav-button" data-page="queue"><svg aria-hidden="true"><use href="#i-image"/></svg>导入队列<span class="nav-count queue-count">3</span></button>
+      <button class="nav-button" data-page="summary"><svg aria-hidden="true"><use href="#i-chart"/></svg>汇总</button>
+      <button class="nav-button" data-page="categories"><svg aria-hidden="true"><use href="#i-grid"/></svg>类别管理</button>
+      <button class="nav-button" data-page="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>设置</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="local-note"><svg aria-hidden="true"><use href="#i-shield"/></svg><strong>你的账本，只属于你。</strong><p>无需账号，默认本地提取。<br>让每一次记录，都安心。</p></div><div class="edition"><span class="status-dot"></span>设计预览 · 示例数据</div></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div><div class="brand mobile-brand" aria-label="拾账"><span class="brand-mark"><img src="assets/shizhang-app-icon.png" alt="拾账 App 图标" width="44" height="44"></span><span class="brand-name">拾账</span></div><button class="text-button page-back" id="page-back" data-back hidden>返回设置</button><div class="heading-kicker" id="page-kicker">把日常，记清楚。</div><h1 id="page-title">我的账本<span style="color:var(--olive)">。</span></h1></div>
+      <div class="header-actions"><span class="pill">设计预览</span><button class="btn btn-primary" data-action="import"><svg aria-hidden="true"><use href="#i-plus"/></svg>导入截图</button></div>
+    </header>
+    <section id="overview" class="overview-grid" aria-label="本月概览">
+      <div class="balance-card">
+        <div class="balance-top"><div class="balance-label">本月支出<svg aria-hidden="true"><use href="#i-arrow"/></svg></div><label class="month-picker"><select id="month-select" aria-label="选择月份"><option value="2026-11">2026 年 11 月</option><option value="2026-10">2026 年 10 月</option><option value="2026-09">2026 年 9 月</option><option value="2026-08">2026 年 8 月</option><option value="2026-07">2026 年 7 月</option></select><svg aria-hidden="true"><use href="#i-down"/></svg></label></div>
+        <div class="balance-amount number" id="balance-amount"><span class="currency">¥</span>2,639<span class="cents">.12</span></div>
+        <div class="balance-bottom"><span id="balance-count">共 52 笔账目</span><span id="balance-change" class="change"><svg aria-hidden="true"><use href="#i-trend"/></svg>较上月减少 84.9%</span></div>
+      </div>
+      <div class="import-card"><div class="import-card-top"><div><h2>一张截图，<br>记下生活的一笔。</h2><p>导入订单截图，提取实付款与付款时间，确认后再入账。</p></div><svg class="mini-receipt" aria-hidden="true"><use href="#i-receipt"/></svg></div><div class="import-links"><button class="text-button" data-action="import">开始导入<svg aria-hidden="true"><use href="#i-arrow"/></svg></button><span class="import-tip">支持批量选择</span></div></div>
+    </section>
+    <section id="ledger-page" aria-label="账目">
+      <div class="workspace">
+        <div class="ledger-column">
+          <div class="section-heading"><h2>账目明细<span id="ledger-month">全部月份</span></h2><button class="manual-button" data-action="ledger-scope">只看当前月</button></div>
+          <div class="search-row"><label class="search-box"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="search" placeholder="内容 / 商家 / 类别 / 金额 / 日期" aria-label="搜索账目"></label></div>
+          <div class="filter-row" id="filters" aria-label="类别筛选"><button class="filter active" data-filter="全部" aria-pressed="true">全部</button><button class="filter" data-filter="购物" aria-pressed="false">购物</button><button class="filter" data-filter="餐饮" aria-pressed="false">餐饮</button><button class="filter" data-filter="交通" aria-pressed="false">交通</button><button class="filter" data-filter="其他" aria-pressed="false">其他</button></div>
+          <p id="search-result-count" class="subtle-label" aria-live="polite"></p>
+          <div id="entries" aria-live="polite"></div>
+          <div class="list-foot" id="list-foot">正在展示 9 笔示例 · 点击账目查看详情</div>
+        </div>
+        <aside class="insights" aria-label="支出概览"><div class="insight-panel"><div class="section-heading"><h2>钱花在哪里</h2><span class="subtle-label">按实付款</span></div><div class="donut-wrap"><div class="donut" role="img" aria-label="类别支出占比，详见下方列表"><div class="donut-center"><strong class="number category-count">6</strong>个支出类别</div></div></div><div class="legend" id="ledger-legend"></div><button class="text-button insight-link" data-page="summary">查看完整汇总<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="quiet-note"><svg aria-hidden="true"><use href="#i-book"/></svg><p>不必记住每一次花费。<br>把细节留给账本，把时间留给生活。</p></div></aside>
+      </div>
+    </section>
+    <section id="summary-page" aria-label="汇总" hidden>
+      <div class="summary-layout">
+        <div><p class="summary-copy">生活有迹可循，<br><span>每一笔，都心中有数。</span></p><div class="summary-stats"><div class="stat-cell"><span class="subtle-label">平均每笔</span><strong class="number" id="average">¥50.75</strong><p>按当月账目计算</p></div><div class="stat-cell"><span class="subtle-label">最高单笔</span><strong class="number" id="maximum">¥300.00</strong><p id="max-label">剃头摆茶红包</p></div></div></div>
+        <div class="insight-panel"><div class="section-heading"><h2>类别分布</h2><span class="subtle-label">点击展开当月明细</span></div><div class="donut-wrap"><div class="donut" role="img" aria-label="类别支出占比，详见下方列表"><div class="donut-center"><strong class="number category-count">6</strong>个支出类别</div></div></div><div class="legend" id="summary-legend"></div></div>
+      </div>
+    </section>
+    <section id="settings-page" aria-label="设置" hidden>
+      <div class="settings-panel"><h2 class="settings-heading">提取与整理</h2><div class="settings-group">
+        <button class="settings-row" data-page="queue"><svg aria-hidden="true"><use href="#i-image"/></svg><div><strong>导入队列</strong><small>逐图查看进度、核对提取结果与确认入账</small></div><span class="pill queue-count">3</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="settings-row" data-page="engine"><svg aria-hidden="true"><use href="#i-spark"/></svg><div><strong>识别引擎</strong><small id="engine-setting-label">端侧内置 · 默认离线提取</small></div><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="settings-row" data-page="models"><svg aria-hidden="true"><use href="#i-download"/></svg><div><strong>模型管理</strong><small>识别模型、OCR 模型、下载与本地导入</small></div><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="settings-row" data-page="categories"><svg aria-hidden="true"><use href="#i-grid"/></svg><div><strong>类别管理</strong><small>新增、重命名、排序与删除</small></div><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div><h2 class="settings-heading">数据与应用</h2><div class="settings-group">
+        <button class="settings-row" data-page="backup"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><strong>备份与导出</strong><small>ZIP 完整备份含照片 · 兼容旧 JSON · CSV 导出</small></div><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="settings-row" data-action="update"><svg aria-hidden="true"><use href="#i-download"/></svg><div><strong>检查更新</strong><small>国内加速、备用线路与 GitHub 原站</small></div><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div class="settings-row"><svg aria-hidden="true"><use href="#i-settings"/></svg><div><strong>外观</strong><small>App 原有的深浅色适配</small></div><select id="theme-select" class="compact-select" aria-label="外观主题"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div>
+      </div><div class="settings-notice">独立交互设计稿，完整保留现有功能入口。仅操作示例数据，不读取手机账本，不上传截图、不运行真实模型、不联网测试接口。所有配置与修改仅保留在当前页面，刷新即恢复。请勿输入真实 API Key。</div></div>
+    </section>
+    <section id="queue-page" aria-label="导入队列" hidden>
+      <div class="section-heading"><div><h2>截图到这里，账目由你确认。</h2><p class="subtle-label">提取不等于入账 · 一张截图支持多条提取结果</p></div><button class="btn btn-secondary" data-action="import">继续导入</button></div>
+      <div class="demo-notice">下方覆盖各类队列状态，均为示例。相册多选与相册 / 微信的单图、多图「分享到拾账」入口在 Android 中保留；浏览器用文件选择演示导入。</div>
+      <div class="segmented" aria-label="队列展示模式"><button class="filter active" data-queue-view="full">全部状态示例</button><button class="filter" data-queue-view="empty">查看空队列</button></div>
+      <div id="queue-items" class="queue-grid"></div>
+    </section>
+    <section id="categories-page" aria-label="类别管理" hidden>
+      <div class="settings-panel"><div class="section-heading"><div><h2>给每一笔支出，合适的位置。</h2><p class="subtle-label">拖动把手排序，也可使用上移 / 下移按钮</p></div><button class="btn btn-primary" data-action="category-add">新增类别</button></div><div class="settings-group" id="category-list"></div><div class="quiet-note"><svg aria-hidden="true"><use href="#i-shield"/></svg><p>「其他」固定在末尾，不可改名、删除或排序。删除类别不会删除账目，其下账目会转入「其他」。</p></div></div>
+    </section>
+    <section id="engine-page" aria-label="识别引擎" hidden>
+      <div class="settings-panel"><p class="summary-copy">在本地安心记录，<br>也可以<span>选择自己的云端服务。</span></p>
+        <div class="engine-options"><button class="engine-option selected" data-engine="device" aria-pressed="true"><svg aria-hidden="true"><use href="#i-shield"/></svg><strong>端侧内置</strong><span>全程离线 · 提取金额、日期和类别<br>商家与具体内容可在确认页补填</span></button><button class="engine-option" data-engine="cloud" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cloud"/></svg><strong>云端大模型</strong><span>上传压缩截图到你的视觉接口<br>可额外提取商家与具体内容</span></button></div>
+        <div class="insight-panel"><h2>云端接口</h2><p class="subtle-label">仅演示配置，不发送网络请求，请勿输入真实密钥。</p><fieldset id="cloud-fields" disabled><div class="form-grid"><label class="field wide"><span>接口地址 · 仅 HTTPS</span><input id="cloud-url" type="url" placeholder="https://example.com/v1" autocomplete="off"><small class="subtle-label">支持 /v1 或完整 /chat/completions 地址</small></label><label class="field wide"><span>视觉模型名称</span><input id="cloud-model" placeholder="填写支持图片输入的模型名" autocomplete="off"></label><label class="field wide"><span>API Key · 可选，自建网关允许留空</span><span class="input-action"><input id="cloud-key" type="password" placeholder="仅在当前页面内存中保存" autocomplete="off"><button type="button" class="text-button" data-action="toggle-key">显示</button></span></label></div><label class="check-row"><input id="cloud-fast" type="checkbox" checked><span><strong>快速模式（关闭深度思考）</strong><small>DeepSeek 推理模型直接输出 JSON；复杂截图提取不全时可关闭。</small></span></label><button class="btn btn-secondary" data-action="test-cloud">测试连接（演示）</button><p id="cloud-test-result" class="subtle-label" role="status"></p></fieldset></div><div class="quiet-note"><svg aria-hidden="true"><use href="#i-spark"/></svg><p>真实 App 云端失败时会自动回退端侧（需模型就绪），并在队列标注。HTML 仅演示同样的入口与反馈。</p></div></div>
+    </section>
+    <section id="models-page" aria-label="模型管理" hidden>
+      <div class="settings-panel"><div class="section-heading"><h2>端侧提取，离线也从容。</h2><select id="model-scenario" class="compact-select" aria-label="模型管理状态预览"><option value="ready">模型已就绪</option><option value="onboarding">首次使用 / 未下载</option><option value="lowram">低内存设备</option><option value="failure">下载失败 / 断点续传</option></select></div><div id="model-content"></div></div>
+    </section>
+    <section id="backup-page" aria-label="备份与导出" hidden>
+      <div class="settings-panel"><p class="summary-copy">认真记录的日常，<br><span>值得妥善留存。</span></p><p id="backup-counts" class="subtle-label"></p><div class="insight-panel backup-block"><svg aria-hidden="true"><use href="#i-shield"/></svg><h2>完整备份</h2><p>ZIP 包含全部账目、类别与照片，可导入恢复。仍兼容旧版不含照片的 JSON 备份。恢复会替换当前全部数据，操作前需二次确认。</p><div class="button-row"><button class="btn btn-primary" data-action="backup-export">导出备份到文件</button><label class="btn btn-outline file-button">从备份恢复<input id="restore-file" type="file" accept=".zip,.json,application/zip,application/json" aria-label="选择备份文件"></label></div></div><div class="insight-panel backup-block"><svg aria-hidden="true"><use href="#i-download"/></svg><h2>导出 CSV</h2><p>UTF-8 BOM，Excel 打开中文不乱码，包含金额、日期、商家、内容、类别与云端 Token 用量。只出不进，不能用于恢复。</p><button class="btn btn-secondary" data-action="export">导出 CSV（Excel 用）</button></div><div class="demo-notice">这里导出的是「设计稿示例」文件，不能导入真实 App。可在本页面体验 ZIP / JSON 恢复闭环；不接受或读取真实 App 的备份内容。</div><p id="backup-message" class="subtle-label" role="status"></p></div>
+    </section>
+    <section id="dev-page" aria-label="开发工具" hidden><div class="settings-panel"><p class="subtle-label">保留现有冒烟测试入口与六个步骤。以下运行结果均为模拟，不加载模型。</p><div class="insight-panel backup-block"><div class="button-row"><label class="btn btn-outline file-button">1. 选截图<input type="file" accept="image/*" id="dev-image"></label><button class="btn btn-secondary" data-dev="ocr" disabled>2. OCR</button><label class="btn btn-outline file-button">3. 选 GGUF<input type="file" accept=".gguf" id="dev-model"></label><button class="btn btn-secondary" data-dev="llm" disabled>4. 推理</button><button class="btn btn-primary" data-dev="e2e" disabled>5. 端到端 → Draft</button><button class="btn btn-primary" data-dev="litert" disabled>6. LiteRT 端到端</button></div><p id="dev-status" class="subtle-label">等待选择截图 / 模型</p></div><div class="insight-panel"><h2>运行结果 · 模拟</h2><h3 class="settings-heading">Draft</h3><pre id="dev-draft">尚未运行</pre><h3 class="settings-heading">OCR</h3><pre id="dev-ocr">尚未运行</pre><h3 class="settings-heading">LLM</h3><pre id="dev-llm">尚未运行</pre></div></div></section>
+    <footer class="page-footer"><span>拾账 / 让记录回归简单</span><span>UI CONCEPT 01 · 所有金额均为示例</span></footer>
+  </main>
+  <nav class="mobile-nav" aria-label="主导航"><button class="mobile-tab active" data-page="ledger" aria-current="page"><svg aria-hidden="true"><use href="#i-book"/></svg>账目</button><button class="mobile-tab" data-page="summary"><svg aria-hidden="true"><use href="#i-chart"/></svg>汇总</button><button class="mobile-tab" data-page="queue"><svg aria-hidden="true"><use href="#i-image"/></svg>队列<span class="mobile-badge queue-count">3</span></button><button class="mobile-tab" data-page="settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>设置</button><button class="mobile-import" data-action="import"><svg aria-hidden="true"><use href="#i-plus"/></svg>导入截图</button></nav>
+</div>
+<dialog id="import-dialog" aria-labelledby="import-title"><div class="modal-header"><h2 id="import-title">从截图开始</h2><button class="icon-button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="modal-body"><p class="modal-intro">选中电商或支付 App 的订单截图。<br>提取结果经你确认后，才会成为账目记录。</p><label class="dropzone"><svg aria-hidden="true"><use href="#i-upload"/></svg><strong>选择订单截图</strong><small>支持 JPG、PNG、WebP，可一次选择多张</small><input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple aria-label="选择订单截图"></label><div id="file-previews" class="file-previews"></div><p id="file-status" class="subtle-label" aria-live="polite">尚未选择截图</p><div class="demo-notice">设计稿仅演示流程，不运行真实提取。你可以不选择图片，直接查看队列示例，体验逐单与全部入账。</div><div class="modal-actions"><button class="btn btn-outline" data-close>暂不导入</button><button class="btn btn-primary" id="demo-extract">进入导入队列<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div></div></dialog>
+<dialog id="detail-dialog" aria-labelledby="detail-title"><form id="entry-form"><div class="modal-header"><h2 id="detail-title">账目详情</h2><button type="button" class="icon-button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="modal-body"><div class="detail-amount"><small>实付款 · CNY</small><strong class="number" id="detail-display">¥129.00</strong></div><div class="form-grid"><label class="field wide"><span>具体内容</span><input id="field-content" maxlength="200" placeholder="记下买了什么或享受了什么服务"></label><label class="field wide"><span>商家</span><input id="field-merchant" maxlength="100" placeholder="可选填写"></label><label class="field"><span>实付款（元）</span><input id="field-amount" type="number" min="0.01" max="9999999.99" step="0.01" required inputmode="decimal"></label><label class="field"><span>付款时间</span><input id="field-date" type="date" min="2000-01-01" max="2099-12-31" required></label><label class="field wide"><span>类别</span><input id="field-category" list="category-options" required maxlength="32"><datalist id="category-options"></datalist></label><div class="field wide quick-categories" id="quick-categories"></div></div><p id="form-error" class="form-error" role="alert" hidden></p><div class="demo-notice" id="detail-notice">修改只保留在本次预览中，刷新后恢复。</div><p class="subtle-label" id="detail-usage" hidden></p><button type="button" class="photo-open" id="detail-photo-button" data-action="detail-photo" hidden><img id="original-photo" class="original-photo" alt="原始截图，点击放大" hidden><span>查看原图 · 支持缩放与拖动</span></button><button type="button" class="text-button danger" id="delete-entry" data-action="entry-delete">删除这条账目</button><div class="modal-actions"><button type="button" class="btn btn-outline" id="detail-cancel" data-action="detail-cancel">取消</button><button type="submit" class="btn btn-primary" id="save-entry">保存修改</button></div></div></form></dialog>
+<dialog id="info-dialog" aria-labelledby="info-title"><div class="modal-header"><h2 id="info-title">功能说明</h2><button class="icon-button" data-close aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="modal-body"><p class="modal-intro" id="info-content"></p><div class="modal-actions"><button class="btn btn-primary" data-close>知道了</button></div></div></dialog>
+<dialog id="category-dialog" aria-labelledby="category-title"><form id="category-form"><div class="modal-header"><h2 id="category-title">新增类别</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div><div class="modal-body"><label class="field"><span>类别名</span><input id="category-name" required maxlength="32" autocomplete="off"></label><p id="category-error" class="form-error" role="alert" hidden></p><div class="modal-actions"><button type="button" class="btn btn-outline" data-close>取消</button><button class="btn btn-primary" type="submit">保存</button></div></div></form></dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="modal-header"><h2 id="confirm-title">确认操作</h2><button class="icon-button" data-close aria-label="关闭">×</button></div><div class="modal-body"><p id="confirm-text" class="modal-intro"></p><label id="delete-photo-label" class="check-row" hidden><input type="checkbox" id="delete-photo" checked><span>同时删除原始截图（仅设计稿副本）</span></label><div class="modal-actions"><button class="btn btn-outline" data-close>取消</button><button class="btn btn-primary" id="confirm-accept">确认</button></div></div></dialog>
+<dialog id="photo-dialog" class="photo-dialog" aria-label="原始截图全屏预览"><div class="viewer-bar"><span>原始截图 · 双指 / 滚轮缩放 · 拖动平移</span><button class="icon-button" data-close aria-label="关闭原图">×</button></div><div id="photo-stage" class="photo-stage"><img id="viewer-image" alt="原始订单截图"></div><div class="viewer-tools"><button class="btn btn-outline" data-zoom="out" aria-label="缩小原图">−</button><button class="btn btn-outline" data-zoom="reset">还原 100%</button><button class="btn btn-outline" data-zoom="in" aria-label="放大原图">+</button></div></dialog>
+<dialog id="update-dialog" aria-labelledby="update-title"><div class="modal-header"><h2 id="update-title">发现新版本 · 示例</h2><button class="icon-button" data-close aria-label="关闭">×</button></div><div class="modal-body"><p class="modal-intro">保留原有的三个下载入口。真实 App 的国内加速线路由第三方公益节点转发，安装时由系统校验签名。本设计稿不会下载或安装 APK。</p><div class="stack-actions"><button class="btn btn-primary" data-download-demo>国内加速下载（推荐）</button><button class="btn btn-outline" data-download-demo>国内加速 · 备用线路</button><button class="btn btn-outline" data-download-demo>GitHub 原站下载</button><button class="text-button" data-close>取消</button></div></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Prototype behavior is inline so this HTML also opens directly from disk. -->
+<script>
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const money = value => (value / 100).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const categories = ['购物','医疗','交通','居住','娱乐','通讯','AI','游戏','转账','餐饮','其他'];
+const categoryIcons = {'购物':'bag','餐饮':'food','交通':'car','居住':'home','游戏':'game'};
+const palette = ['var(--green)','var(--olive)','var(--sand)','var(--clay)','var(--stone)','var(--mint)'];
+const entries = [
+  {id:1,content:'恒温足浴盆 ×1',merchant:'奥克斯中帛专卖店',amount:12900,date:'2026-11-25',category:'购物'},
+  {id:2,content:'桌面便携加湿器 ×1',merchant:'天猫 · 好生活严选旗舰店',amount:1290,date:'2026-11-25',category:'购物'},
+  {id:3,content:'双椒肉丝盖浇饭',merchant:'全家便利店 · 太湖科技园店',amount:3220,date:'2026-11-24',category:'餐饮',usage:{input:2160,output:168,total:2328}},
+  {id:4,content:'',merchant:'永霖大厦停车场',amount:1000,date:'2026-11-23',category:'交通'},
+  {id:5,content:'招牌炸鸡桶 ×1',merchant:'故里炸鸡 · 高新林枫路店',amount:4388,date:'2026-11-23',category:'餐饮'},
+  {id:6,content:'',merchant:'感叹号便利店',amount:500,date:'2026-11-22',category:'购物'},
+  {id:7,content:'日常采购',merchant:'奥乐齐商业（苏州）有限公司',amount:18510,date:'2026-11-22',category:'购物'},
+  {id:8,content:'',merchant:'德天肥牛海鲜火锅',amount:10600,date:'2026-11-21',category:'餐饮'},
+  {id:9,content:'桃香莓多 ×1、港式经典 ×1',merchant:'蜜雪冰城 · 淮海街店',amount:1400,date:'2026-11-21',category:'餐饮'},
+  {id:10,content:'家用电器',merchant:'京东自营',amount:129900,date:'2026-10-26',category:'购物'},
+  {id:11,content:'周末聚餐',merchant:'邻里餐厅',amount:16800,date:'2026-10-23',category:'餐饮'},
+  {id:12,content:'停车费',merchant:'科技园停车场',amount:1500,date:'2026-10-20',category:'交通'},
+  {id:13,content:'通勤停车',merchant:'园区停车场',amount:2000,date:'2026-09-15',category:'交通'},
+  {id:14,content:'夏日冰茶',merchant:'街角茶饮',amount:1200,date:'2026-08-10',category:'餐饮'},
+  {id:15,content:'日常用品',merchant:'生活超市',amount:7900,date:'2026-07-18',category:'购物'}
+];
+const initialEntries = entries.map(entry => ({...entry}));
+const baselineCategories = {
+  '2026-11':{'购物':114642,'餐饮':69239,'其他':30300,'游戏':28015,'居住':11916,'交通':9800},
+  '2026-10':{'购物':1250000,'餐饮':245093,'其他':100000,'游戏':50000,'居住':70000,'交通':30000},
+  '2026-09':{'购物':100000,'餐饮':56186,'交通':20000},
+  '2026-08':{'餐饮':8070}, '2026-07':{'购物':44379}
+};
+const baselineCounts = {'2026-11':52,'2026-10':102,'2026-09':40,'2026-08':3,'2026-07':3};
+const knownMax = {'2026-11':{amount:30000,content:'剃头摆茶红包'},'2026-10':{amount:780000,content:'家居采购'}};
+const titles = {ledger:['把日常，记清楚。','我的账本'],queue:['从截图，到安心入账。','导入队列'],summary:['看见支出，也看见生活。','支出汇总'],settings:['简单一点，安心一点。','账本设置'],categories:['每笔支出，都各得其所。','类别管理'],engine:['由你选择，在哪里提取。','识别引擎'],models:['一次准备，离线可用。','模型管理'],backup:['把记录，妥善留存。','备份与导出'],dev:['把链路，看得更清楚。','开发工具']};
+let currentPage='ledger', currentMonth='2026-11', currentFilter='全部', allMonths=false;
+let editingId=null, draftContext=null, nextId=100, nextQueueId=100, categoryTarget=null;
+let expandedCategory=null, toastTimer, confirmCallback=null, queueEmpty=false;
+let engine='device', cloudConsent=false, pendingRestore=null, draggedCategory=null;
+const urls=new Set();
+const queue=[];
+const modelState={ready:true,ocr:true,ram:12,source:0,modelStatus:'idle',ocrStatus:'idle',modelProgress:0,ocrProgress:0,timers:{},onboarding:false};
+function photoFixture(amount,merchant) {
+  const safeMerchant=String(merchant).replace(/[&<>"']/g,'');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640"><rect width="360" height="640" fill="#F7F8F2"/><rect width="360" height="72" fill="#254F3D"/><text x="24" y="45" font-size="20" fill="#FFFFFF" font-family="sans-serif">订单截图 · 设计示例</text><rect x="20" y="104" width="320" height="440" rx="16" fill="#FFFFFF"/><text x="180" y="154" text-anchor="middle" fill="#202D26" font-size="20" font-family="sans-serif">${safeMerchant}</text><text x="180" y="210" text-anchor="middle" fill="#254F3D" font-size="32" font-family="sans-serif">¥${money(amount)}</text><path d="M44 248H316M44 440H316" stroke="#DCE2D7" stroke-dasharray="6 5"/><g fill="#657068" font-size="15" font-family="sans-serif"><text x="44" y="292">付款时间</text><text x="44" y="324">2026-11-25</text><text x="44" y="380">商品与服务明细</text><text x="44" y="410">示例商品 ×1</text><text x="44" y="480">仅供界面设计预览</text><text x="44" y="508">不是真实订单，不作付款凭证</text><text x="180" y="590" text-anchor="middle">PHOTO LEDGER / UI CONCEPT</text></g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+entries.forEach(entry => entry.photo=photoFixture(entry.amount,entry.merchant));
+function sampleDraft(amount,merchant='',content='',category='餐饮',extra={}) { return {amount,merchant,content,category,date:'2026-11-25',confirmed:false,...extra}; }
+queue.push(
+  {id:1,name:'订单截图_多单示例.png',state:'done',duration:'3.2 秒',photo:photoFixture(4800,'街角咖啡'),usage:{input:2160,output:220,total:2380},drafts:[sampleDraft(4800,'街角咖啡','冰美式 ×2、可颂 ×1'),sampleDraft(3200,'邻里简餐','工作日午餐')]},
+  {id:2,name:'端侧回退示例.png',state:'done',duration:'6.4 秒',photo:photoFixture(12900,'订单截图'),note:'云端请求失败，已回退端侧；商家与具体内容需补填。',drafts:[sampleDraft(12900,'','','购物',{needsReview:true,date:''})]},
+  {id:3,name:'正在提取示例.png',state:'processing',photo:photoFixture(3220,'订单截图'),drafts:[]},
+  {id:4,name:'等待提取示例.png',state:'pending',photo:photoFixture(1000,'订单截图'),drafts:[]},
+  {id:5,name:'提取失败示例.png',state:'failed',reason:'图片文字不清晰，未找到可信的实付款。请从相册重新导入清晰截图。',duration:'2.1 秒',photo:photoFixture(1400,'订单截图'),drafts:[]},
+  {id:6,name:'重复截图示例.png',state:'duplicate',photo:photoFixture(12900,'订单截图'),drafts:[]},
+  {id:7,name:'已经确认示例.png',state:'confirmed',duration:'2.8 秒',photo:photoFixture(4800,'街角咖啡'),drafts:[sampleDraft(4800,'街角咖啡','冰美式 ×2','餐饮',{confirmed:true})]}
+);
+
+function monthLabel(month) { return month.replace('-',' 年 ')+' 月'; }
+function usageText(usage) { return `云端用量：输入 ${usage.input} / 输出 ${usage.output} / 总计 ${usage.total} tokens`; }
+function monthEntries(month) { return entries.filter(entry=>entry.date.startsWith(month)); }
+function categoryTotals(month) {
+  const totals={...(baselineCategories[month] || {})};
+  for (const entry of initialEntries.filter(e=>e.date.startsWith(month))) totals[entry.category]=(totals[entry.category]||0)-entry.amount;
+  for (const entry of monthEntries(month)) totals[entry.category]=(totals[entry.category]||0)+entry.amount;
+  return Object.fromEntries(Object.entries(totals).filter(([,value])=>value>0));
+}
+function monthTotal(month) { return Object.values(categoryTotals(month)).reduce((sum,value)=>sum+value,0); }
+function monthCount(month) { return (baselineCounts[month]||0)-initialEntries.filter(e=>e.date.startsWith(month)).length+monthEntries(month).length; }
+function availableMonths() { return [...new Set([...Object.keys(baselineCategories),...entries.map(e=>e.date.slice(0,7))])].sort().reverse(); }
+function showToast(message) { clearTimeout(toastTimer); $('#toast').textContent=message; $('#toast').classList.add('show'); toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3600); }
+function showConfirm(title,text,accept,callback,photo=false) {
+  $('#confirm-title').textContent=title; $('#confirm-text').textContent=text; $('#confirm-accept').textContent=accept; $('#delete-photo-label').hidden=!photo; $('#delete-photo').checked=true; confirmCallback=callback; $('#confirm-dialog').showModal();
+}
+function navigate(page) {
+  if (!titles[page]) return;
+  currentPage=page;
+  for (const name of Object.keys(titles)) $(`#${name}-page`).hidden=name!==page;
+  $('#overview').hidden=!['ledger','summary'].includes(page);
+  $('#page-kicker').textContent=titles[page][0]; $('#page-title').innerHTML=`${titles[page][1]}<span style="color:var(--olive)">。</span>`;
+  const subpage=['engine','models','backup','dev'].includes(page);
+  $('#page-back').hidden=!subpage; $('#page-back').textContent=page==='dev'?'← 返回模型管理':'← 返回设置';
+  $$('.nav-button,.mobile-tab').forEach(button=>{
+    const active=button.dataset.page===page || (button.dataset.page==='settings' && subpage) || (button.classList.contains('mobile-tab') && button.dataset.page==='settings' && page==='categories');
+    button.classList.toggle('active',active); if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  if(page==='models')renderModels();
+  if(page==='queue')renderQueue();
+  if(page==='categories')renderCategories();
+  if(page==='backup')renderBackupCounts();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function entryHTML(entry,compact=false) {
+  return `<button class="entry" data-entry="${entry.id}">${!compact?`<span class="photo-thumb">${entry.photo?`<img src="${esc(entry.photo)}" alt="订单截图缩略图">`:icon('image')}</span>`:''}<span class="entry-info"><span class="entry-title">${esc(entry.content||entry.merchant||entry.category)}</span>${entry.content&&entry.merchant?`<span class="entry-merchant">${esc(entry.merchant)}</span>`:''}<span class="entry-meta">${esc(entry.date)} · ${esc(entry.category)}</span></span><span class="entry-value"><span class="entry-amount number"><small>¥</small>${money(entry.amount)}</span></span></button>`;
+}
+function renderFilters() {
+  $('#filters').innerHTML=['全部',...categories].map(category=>`<button class="filter${category===currentFilter?' active':''}" data-filter="${esc(category)}" aria-pressed="${category===currentFilter}">${esc(category)}</button>`).join('');
+}
+function filteredEntries() {
+  const query=$('#search').value.trim().toLowerCase();
+  return entries.filter(entry=>(allMonths||entry.date.startsWith(currentMonth))&&(currentFilter==='全部'||entry.category===currentFilter)&&(!query||[entry.content,entry.merchant,entry.category,entry.date,(entry.amount/100).toFixed(2)].some(value=>String(value).toLowerCase().includes(query)))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+}
+function renderEntries() {
+  const shown=filteredEntries(), filtered=Boolean($('#search').value.trim())||currentFilter!=='全部';
+  let previousMonth='',previousDate='';
+  $('#entries').innerHTML=shown.length?shown.map(entry=>{
+    let heading='';const month=entry.date.slice(0,7);
+    if(month!==previousMonth){previousMonth=month;const group=shown.filter(e=>e.date.startsWith(month));const total=filtered?group.reduce((sum,e)=>sum+e.amount,0):monthTotal(month);heading+=`<div class="month-header"><strong>${monthLabel(month)}</strong><span>${filtered?'筛选结果':'月度示例合计'} ${filtered?group.length:monthCount(month)} 笔 · ¥${money(total)}</span></div>`;}
+    if(entry.date!==previousDate){previousDate=entry.date;const group=shown.filter(e=>e.date===entry.date);const weekday=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date(entry.date+'T12:00:00').getDay()];heading+=`<div class="day-header"><span>${Number(entry.date.slice(5,7))} 月 ${Number(entry.date.slice(8))} 日 · ${weekday}</span><span>展示小计 ¥${money(group.reduce((sum,e)=>sum+e.amount,0))}</span></div>`;}
+    return heading+entryHTML(entry);
+  }).join(''):`<div class="empty">${icon('search')}<p>${entries.length?'没有找到匹配的账目':'还没有账目'}</p><button class="text-button" data-action="${entries.length?'clear-search':'import'}">${entries.length?'清除筛选':'从相册导入截图'}</button></div>`;
+  $('#search-result-count').textContent=filtered?`共 ${shown.length} 条示例结果 · 合计 ¥${money(shown.reduce((sum,e)=>sum+e.amount,0))}`:'';
+  $('#list-foot').textContent=`正在展示 ${shown.length} 笔示例 · 非完整月度数据 · 点击查看原图与详情`;
+  $('#ledger-month').textContent=allMonths?'全部月份':Number(currentMonth.slice(5))+' 月';
+  $('[data-action="ledger-scope"]').textContent=allMonths?'只看当前月':'查看全部月份';
+  renderFilters();
+}
+function legendHTML(summary=false) {
+  const total=monthTotal(currentMonth);
+  return Object.entries(categoryTotals(currentMonth)).sort((a,b)=>b[1]-a[1]).map(([category,amount],index)=>{
+    const expanded=summary&&expandedCategory===category;
+    return `<button class="legend-row" ${summary?`data-expand-category="${esc(category)}" aria-expanded="${expanded}"`:`data-category-filter="${esc(category)}"`}><span class="legend-dot" style="--dot:${palette[index%palette.length]}"></span><span class="legend-name">${esc(category)}</span><span class="legend-amount number">¥${money(amount)}</span><span class="legend-pct">${(amount/Math.max(total,1)*100).toFixed(1)}%</span>${summary?icon(expanded?'down':'chevron'):''}</button>${expanded?`<div class="drilldown">${monthEntries(currentMonth).filter(entry=>entry.category===category).map(entry=>entryHTML(entry,true)).join('')||'<p class="subtle-label">该类别暂无已展示的示例账目。</p>'}<p class="subtle-label">仅列出本稿示例，不是完整月度明细</p></div>`:''}`;
+  }).join('');
+}
+function renderOverview() {
+  const total=monthTotal(currentMonth),count=monthCount(currentMonth),formatted=money(total).split('.');
+  $('#month-select').innerHTML=availableMonths().map(month=>`<option value="${month}"${month===currentMonth?' selected':''}>${monthLabel(month)}</option>`).join('');
+  $('#balance-amount').innerHTML=`<span class="currency">¥</span>${formatted[0]}<span class="cents">.${formatted[1]}</span>`;
+  $('#balance-count').textContent=`共 ${count} 笔账目`;
+  const [year,month]=currentMonth.split('-').map(Number);const prev=new Date(Date.UTC(year,month-2,1)).toISOString().slice(0,7);const prevTotal=monthTotal(prev);
+  $('#balance-change').innerHTML=prevTotal?`${icon('trend')}较上月${total<=prevTotal?'减少':'增加'} ${Math.abs((total/prevTotal-1)*100).toFixed(1)}%`:'暂无上月对比';
+  $('.nav-count').textContent=Object.values(baselineCounts).reduce((sum,v)=>sum+v,0)-initialEntries.length+entries.length;
+  $('#average').textContent='¥'+money(Math.round(total/Math.max(count,1)));
+  let max=monthEntries(currentMonth).reduce((best,entry)=>entry.amount>best.amount?entry:best,{amount:0});
+  if(knownMax[currentMonth]?.amount>max.amount)max=knownMax[currentMonth];
+  $('#maximum').textContent='¥'+money(max.amount); $('#max-label').textContent=(max.content||max.merchant||max.category||'暂无账目')+(max.id?'':'（未展示示例）');
+  $('#ledger-legend').innerHTML=legendHTML(false); $('#summary-legend').innerHTML=legendHTML(true);
+  let progress=0;const totals=Object.entries(categoryTotals(currentMonth)).sort((a,b)=>b[1]-a[1]);
+  const gradient=totals.map(([,amount],index)=>{const start=progress;progress+=amount/Math.max(total,1)*100;return `${palette[index%palette.length]} ${start}% ${progress}%`;}).join(',');
+  $$('.donut').forEach(donut=>donut.style.background=gradient?`conic-gradient(${gradient})`:'var(--sage)');
+  $$('.category-count').forEach(label=>label.textContent=totals.length);
+}
+function renderQuickCategories() {
+  $('#category-options').innerHTML=categories.map(category=>`<option value="${esc(category)}"></option>`).join('');
+  $('#quick-categories').innerHTML=categories.map(category=>`<button type="button" data-quick-category="${esc(category)}" class="${$('#field-category').value===category?'active':''}">${esc(category)}</button>`).join('');
+}
+function renderCategories() {
+  $('#category-list').innerHTML=categories.map((category,index)=>category==='其他'?`<div class="category-row"><span class="icon-button">${icon('shield')}</span><strong>其他</strong><span class="subtle-label">兜底类别 · 固定末尾</span></div>`:`<div class="category-row" draggable="true" data-category-row="${index}"><button class="icon-button drag-handle" aria-label="拖动排序 ${esc(category)}">☰</button><strong>${esc(category)}</strong><span class="row-order"><button class="icon-button" data-category-up="${index}" aria-label="上移 ${esc(category)}" ${index===0?'disabled':''}>↑</button><button class="icon-button" data-category-down="${index}" aria-label="下移 ${esc(category)}" ${index===categories.length-2?'disabled':''}>↓</button></span><button class="icon-button" data-category-rename="${index}" aria-label="重命名 ${esc(category)}">${icon('settings')}</button><button class="icon-button danger" data-category-delete="${index}" aria-label="删除 ${esc(category)}">×</button></div>`).join('');
+  renderQuickCategories();renderFilters();
+}
+function queueRemaining(item) { return item.drafts.filter(draft=>!draft.confirmed).length; }
+function renderQueue() {
+  const labels={done:'待确认',confirmed:'已全部入账',processing:'提取中',pending:'排队中',failed:'提取失败',duplicate:'已导入过'};
+  $('#queue-items').innerHTML=queueEmpty||!queue.length?`<div class="queue-card empty">${icon('image')}<h2>队列还空着</h2><p>从相册多选截图，或在相册 / 微信里分享到拾账。</p><button class="btn btn-primary" data-action="import">从相册导入截图</button></div>`:queue.map(item=>`<article class="queue-card"><div class="queue-header"><button class="photo-thumb" data-queue-photo="${item.id}" aria-label="查看 ${esc(item.name)} 原图"><img src="${esc(item.photo)}" alt="截图缩略图"></button><div><h3>${esc(item.name)}</h3><p>${item.duration?'提取 '+esc(item.duration):item.state==='processing'?'耗时 '+(item.elapsed||2)+' 秒 · 模拟进度':'逐张处理，单张失败不阻断后续'}</p></div><span class="status-tag ${item.state==='failed'?'status-failed':''}">${labels[item.state]}</span></div>${item.note?`<p class="queue-note warning">${esc(item.note)}</p>`:''}${item.usage?`<p class="queue-note">${usageText(item.usage)}</p>`:''}${item.state==='failed'?`<p class="queue-note warning">${esc(item.reason)}</p><button class="btn btn-outline" data-action="import">重新导入清晰截图</button>`:''}${item.state==='duplicate'?'<p class="queue-note">这张截图已导入过，本次不会重复创建账目。</p>':''}${['done','confirmed'].includes(item.state)?item.drafts.map((draft,index)=>`<div class="queue-draft"><div><strong class="number">¥${money(draft.amount)}</strong><small>${esc(draft.merchant||draft.category)} · ${esc(draft.date||'无日期（入账时填今天）')}</small>${draft.needsReview?'<small class="review-warning">请重点核对金额与日期</small>':''}</div>${draft.confirmed?`<span class="status-tag">${icon('check')}已入账</span>`:`<div class="queue-draft-actions"><button class="text-button" data-queue-confirm="${item.id}" data-draft-index="${index}">${icon('edit')}核对 / 编辑</button><button class="btn btn-primary" data-queue-save="${item.id}" data-draft-index="${index}">${icon('check')}入账</button></div>`}</div>`).join(''):''}${item.state==='done'&&queueRemaining(item)>1?`<button class="btn btn-outline" data-queue-all="${item.id}">${icon('check-all')}全部入账（剩余 ${queueRemaining(item)} 单）</button>`:''}${['processing','pending'].includes(item.state)?`<button class="btn btn-outline" data-queue-step="${item.id}">${item.state==='pending'?'演示开始提取':'演示提取完成'}</button>`:''}</article>`).join('');
+  const count=queue.filter(item=>item.state==='done').reduce((sum,item)=>sum+queueRemaining(item),0);
+  $$('.queue-count').forEach(label=>label.textContent=count);
+  $$('[data-queue-view]').forEach(button=>{const active=button.dataset.queueView===(queueEmpty?'empty':'full');button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+}
+function renderBackupCounts() { $('#backup-counts').textContent=`设计稿包含 ${entries.length} 条可导出示例账目 / ${categories.length} 个类别；月度合计另含未展开基线。`; }
+function render() {renderEntries();renderOverview();renderCategories();renderQueue();renderBackupCounts();}
+function selectMonth(month) {currentMonth=month;allMonths=false;expandedCategory=null;render();}
+function openDetail(entryId,context=null) {
+  const entry=entryId?entries.find(e=>e.id===entryId):null;
+  if(!entry&&!context)return;
+  editingId=entry?.id||null;draftContext=context;
+  const item=context?queue.find(item=>item.id===context.queueId):null;
+  const value=entry||item.drafts[context.index];
+  $('#detail-title').textContent=entry?'账目详情':'核对提取结果';
+  $('#field-content').value=value.content;$('#field-merchant').value=value.merchant;$('#field-amount').value=(value.amount/100).toFixed(2);
+  $('#field-date').value=value.date||new Date().toLocaleDateString('en-CA');$('#field-category').value=value.category;
+  $('#detail-display').textContent='¥'+money(value.amount);$('#save-entry').textContent=entry?'保存修改':'确认入账';
+  $('#detail-cancel').textContent=entry?'取消':'放弃';$('#delete-entry').hidden=!entry;$('#form-error').hidden=true;
+  $('#detail-notice').classList.toggle('review-warning',Boolean(value.needsReview));
+  $('#detail-notice').textContent=value.needsReview?'提取置信度较低，请重点核对金额与日期。日期缺失时默认填入当天，可修改。':entry?'修改仅保留在设计稿中，刷新后恢复。':'当前为模拟提取结果，与选择的真实图片无关。请对照原图核对，确认后才加入示例账本。';
+  const photo=entry?.photo||item?.photo||'';$('#detail-dialog').dataset.photo=photo;
+  $('#detail-photo-button').hidden=!photo;$('#original-photo').hidden=!photo;if(photo)$('#original-photo').src=photo;else $('#original-photo').removeAttribute('src');
+  const usage=entry?.usage||item?.usage;$('#detail-usage').hidden=!usage;$('#detail-usage').textContent=usage?usageText(usage):'';
+  renderQuickCategories();$('#detail-dialog').showModal();
+}
+function dateValid(value) {return /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;}
+function commitDraft(item,index,value) {
+  const draft=item.drafts[index];if(draft.confirmed)return;
+  entries.push({...value,id:nextId++,photo:item.photo,usage:item.usage});draft.confirmed=true;
+  if(queueRemaining(item)===0)item.state='confirmed';
+}
+function moveCategory(from,to) {if(from<0||to<0||from>=categories.length-1||to>=categories.length-1)return;categories.splice(to,0,categories.splice(from,1)[0]);renderCategories();}
+function renameEverywhere(oldName,newName) {
+  for(const entry of entries)if(entry.category===oldName)entry.category=newName;
+  for(const entry of initialEntries)if(entry.category===oldName)entry.category=newName;
+  for(const totals of Object.values(baselineCategories))if(oldName in totals){totals[newName]=(totals[newName]||0)+totals[oldName];delete totals[oldName];}
+  for(const item of queue)for(const draft of item.drafts)if(draft.category===oldName)draft.category=newName;
+  if(currentFilter===oldName)currentFilter=newName;if(expandedCategory===oldName)expandedCategory=newName;
+}
+function openCategory(index=null) {categoryTarget=index;$('#category-title').textContent=index===null?'新增类别':`重命名「${categories[index]}」`;$('#category-name').value=index===null?'':categories[index];$('#category-error').hidden=true;$('#category-dialog').showModal();}
+function renderEngine() {
+  $$('[data-engine]').forEach(button=>{const active=button.dataset.engine===engine;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
+  $('#cloud-fields').disabled=engine!=='cloud';$('#engine-setting-label').textContent=engine==='cloud'?'云端大模型 · 已确认上传告知（仅预览）':'端侧内置 · 默认离线提取';
+}
+function modelDownloadSection(kind) {
+  const ready=kind==='model'?modelState.ready:modelState.ocr,status=modelState[kind+'Status'],progress=modelState[kind+'Progress'];
+  if(ready)return `<p class="status-tag">${kind==='model'?'识别模型已就绪':'OCR det ✓ · rec ✓ · cls ✓'}</p>`;
+  if(status==='running')return `<progress class="download-meter" max="100" value="${progress}" aria-label="${kind==='model'?'识别':'OCR'}模型模拟下载进度"></progress><p class="subtle-label">${progress}% · ${kind==='model'?(progress*.006).toFixed(2)+' / 0.60 GB':(progress*.16).toFixed(1)+' / 16 MB'}（模拟）</p><button class="btn btn-outline" data-download-cancel="${kind}">取消下载</button>`;
+  return `${status==='failed'?'<p class="form-error">下载失败：连接中断（示例）。保留已有进度，可断点续传。</p>':''}<button class="btn btn-primary" data-download-start="${kind}" ${kind==='model'&&modelState.ram<8?'disabled':''}>${status==='failed'||progress>0?'重试（断点续传）':kind==='model'?'开始下载（约 0.6GB）':'下载 OCR 模型（约 16MB）'}</button>`;
+}
+function renderModels() {
+  const low=modelState.ram<8;
+  $('#model-content').innerHTML=`<div class="model-status"><h2>${modelState.ready?'识别模型已就绪':'欢迎使用拾账'}</h2><p>${modelState.ready?'Qwen3-0.6B.litertlm · 0.61 GB · 完成准备后可离线提取':'首次使用需下载识别模型（约 0.6GB）和 OCR 模型。默认本地提取金额、日期与类别。'}</p>${modelState.onboarding?`<div class="button-row"><button class="btn ${modelState.ready?'btn-primary':'btn-outline'}" data-page="ledger">${modelState.ready?'开始使用':'暂不下载，先浏览'}</button></div>`:''}</div><div class="demo-notice${low?' review-warning':''}">设备内存 ${modelState.ram}.0 GB · ${low?'低于 8GB，禁止下载识别模型。本地导入仍保留，风险自担。':'满足运行要求（≥8GB）'}。此处为状态演示，不读取真实设备内存。</div><div class="insight-panel backup-block"><h2>识别模型</h2>${!modelState.ready?`<div role="radiogroup" aria-label="模型下载源">${['ModelScope（国内，推荐）','HuggingFace 官方','hf-mirror 镜像'].map((label,index)=>`<label class="source-option"><input type="radio" name="model-source" value="${index}" ${modelState.source===index?'checked':''}>${label}</label>`).join('')}</div>`:''}${modelDownloadSection('model')}</div><div class="insight-panel backup-block"><h2>OCR 模型</h2><p>RapidOCR 官方源 · det / rec / cls 三件套，共约 16MB</p>${modelDownloadSection('ocr')}</div><div class="insight-panel backup-block"><h2>本地导入</h2><p>${modelState.ready?'重新导入会替换现有模型。':'无法下载时，可从文件管理器选择 .litertlm 模型。'}本设计稿只演示文件选择，不实际安装或替换。</p><div class="button-row"><label class="btn btn-outline file-button">导入识别模型<input type="file" accept=".litertlm" id="local-model-file"></label><label class="btn btn-outline file-button">导入 OCR 模型<input type="file" multiple accept=".onnx" id="local-ocr-files"></label></div></div><button class="text-button" data-page="dev">开发工具（冒烟测试）${icon('arrow')}</button>`;
+}
+function startDownload(kind) {
+  if(kind==='model'&&modelState.ram<8)return;
+  modelState[kind+'Status']='running';clearInterval(modelState.timers[kind]);renderModels();
+  modelState.timers[kind]=setInterval(()=>{
+    modelState[kind+'Progress']=Math.min(100,modelState[kind+'Progress']+10);
+    if(modelState[kind+'Progress']>=100){clearInterval(modelState.timers[kind]);modelState[kind+'Status']='idle';modelState[kind==='model'?'ready':'ocr']=true;showToast('模拟下载完成，没有实际下载模型');}
+    renderModels();
+  },350);
+}
+function cancelDownload(kind) {clearInterval(modelState.timers[kind]);modelState[kind+'Status']='idle';renderModels();showToast('已暂停模拟下载，再次开始会继续已有进度');}
+let zoom=1,panX=0,panY=0;const pointers=new Map();let lastPinch=0;
+function applyZoom(){ $('#viewer-image').style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`; }
+function resetZoom(){zoom=1;panX=0;panY=0;applyZoom();}
+function openPhoto(photo){if(!photo)return;$('#viewer-image').src=photo;resetZoom();$('#photo-dialog').showModal();}
+function isAllowedPhoto(value) {return !value||/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value)||/^data:image\/svg\+xml;charset=utf-8,/.test(value);}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportCSV(){
+  const columns=['付款时间','商家','内容','实付款','币种','类别','日期口径','订单状态','创建时间','修改时间','输入Token','输出Token','总Token'];
+  const safe=value=>/^[=+\-@\t\r\n]/.test(String(value))?"'"+value:value;
+  const quote=value=>'"'+String(safe(value??'')).replace(/"/g,'""')+'"';
+  const rows=entries.map(entry=>[entry.date,entry.merchant,entry.content,(entry.amount/100).toFixed(2),'CNY',entry.category,'付款时间','','','',entry.usage?.input??'',entry.usage?.output??'',entry.usage?.total??'']);
+  const csv='\uFEFF'+[columns,...rows].map(row=>row.map(quote).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),'拾账-设计稿示例.csv');showToast('已导出示例 CSV，不能用于恢复真实 App');
+}
+// Small STORE-only ZIP writer/reader keeps the prototype self-contained. The
+// preview format marker prevents a real App backup from being restored here.
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let n=0;n<8;n++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const locals=[],centrals=[];let offset=0;
+  for(const [name,bytes] of files){
+    const nameBytes=encoder.encode(name),crc=crc32(bytes),header=new Uint8Array(30+nameBytes.length),view=new DataView(header.buffer);
+    view.setUint32(0,0x04034B50,true);view.setUint16(4,20,true);view.setUint16(6,0x800,true);view.setUint32(14,crc,true);view.setUint32(18,bytes.length,true);view.setUint32(22,bytes.length,true);view.setUint16(26,nameBytes.length,true);header.set(nameBytes,30);
+    const central=new Uint8Array(46+nameBytes.length),cv=new DataView(central.buffer);cv.setUint32(0,0x02014B50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint32(16,crc,true);cv.setUint32(20,bytes.length,true);cv.setUint32(24,bytes.length,true);cv.setUint16(28,nameBytes.length,true);cv.setUint32(42,offset,true);central.set(nameBytes,46);
+    locals.push(header,bytes);centrals.push(central);offset+=header.length+bytes.length;
+  }
+  const centralSize=centrals.reduce((sum,part)=>sum+part.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054B50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);
+  return new Blob([...locals,...centrals,end],{type:'application/zip'});
+}
+function readPreviewZip(buffer){
+  const bytes=new Uint8Array(buffer),view=new DataView(buffer),files=new Map();let offset=0,total=0;
+  while(offset+4<=bytes.length&&view.getUint32(offset,true)===0x04034B50){
+    if(offset+30>bytes.length)throw Error('备份 ZIP 不完整');
+    const flags=view.getUint16(offset+6,true),method=view.getUint16(offset+8,true),size=view.getUint32(offset+18,true),nameLen=view.getUint16(offset+26,true),extra=view.getUint16(offset+28,true),start=offset+30+nameLen+extra,end=start+size;
+    if(method!==0||(flags&9)!==0||end>bytes.length)throw Error('仅支持本设计稿导出的未压缩 ZIP，请勿选择真实 App 备份');
+    total+=size;if(total>24*1024*1024||files.size>250)throw Error('设计稿备份过大');
+    const name=decoder.decode(bytes.subarray(offset+30,offset+30+nameLen));if(files.has(name)||name.includes('..')||name.startsWith('/'))throw Error('备份路径无效');
+    const data=bytes.slice(start,end);if(crc32(data)!==view.getUint32(offset+14,true))throw Error('备份校验失败');files.set(name,data);offset=end;
+  }
+  if(!files.has('backup.json'))throw Error('ZIP 缺少 backup.json');return files;
+}
+async function exportBackup(){
+  try{
+    const data={format:'photo-ledger-ui-preview',version:1,entries:[],categories:[...categories]},files=[];
+    for(const entry of entries){
+      let photoPath=null;
+      if(entry.photo){const response=await fetch(entry.photo);const blob=await response.blob();const bytes=new Uint8Array(await blob.arrayBuffer());const ext=blob.type.includes('svg')?'svg':blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':'jpg';photoPath=`photos/${entry.id}.${ext}`;files.push([photoPath,bytes]);}
+      const {photo,...rest}=entry;data.entries.push({...rest,photoPath});
+    }
+    data.baselineCategories=baselineCategories;data.baselineCounts=baselineCounts;data.initialEntries=initialEntries;data.knownMax=knownMax;
+    files.unshift(['backup.json',encoder.encode(JSON.stringify(data))]);downloadBlob(zipStore(files),'拾账-设计稿示例.zip');showToast('示例 ZIP 已导出，含示例照片；仅供本 HTML 恢复');
+  }catch(error){showToast('示例备份失败：'+error.message);}
+}
+function validateRestore(data,files){
+  if(!data||data.format!=='photo-ledger-ui-preview'||data.version!==1)throw Error('不是本设计稿的示例备份。为保护隐私，不读取真实 App 备份。');
+  if(!Array.isArray(data.entries)||data.entries.length>200||!Array.isArray(data.categories)||data.categories.length>60)throw Error('备份数量无效');
+  if(!data.categories.every(c=>typeof c==='string'&&c.trim()===c&&c.length>0&&c.length<=32)||new Set(data.categories).size!==data.categories.length||data.categories.at(-1)!=='其他')throw Error('备份类别无效');
+  const cleanEntry=(entry,index)=>{
+    if(!entry||!Number.isSafeInteger(entry.amount)||entry.amount<1||entry.amount>999999999||!dateValid(entry.date)||!/^20\d{2}-/.test(entry.date)||!data.categories.includes(entry.category))throw Error('备份账目字段无效');
+    if(typeof entry.content!=='string'||entry.content.length>200||typeof entry.merchant!=='string'||entry.merchant.length>100)throw Error('备份账目文案无效');
+    if(entry.usage&&(!['input','output','total'].every(k=>Number.isSafeInteger(entry.usage[k])&&entry.usage[k]>=0)))throw Error('用量数据无效');
+    let photo='';if(entry.photoPath&&files){if(!/^photos\/\d+\.(png|jpg|webp|svg)$/.test(entry.photoPath)||!files.has(entry.photoPath))throw Error('照片路径无效');const ext=entry.photoPath.split('.').pop();const mime={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[ext];photo=URL.createObjectURL(new Blob([files.get(entry.photoPath)],{type:mime}));urls.add(photo);}
+    return {id:index+1,amount:entry.amount,date:entry.date,category:entry.category,content:entry.content,merchant:entry.merchant,photo,usage:entry.usage};
+  };
+  const cleanBaseline={};
+  if(data.baselineCategories){
+    for(const [month,totals] of Object.entries(data.baselineCategories)){
+      if(!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)||!totals||typeof totals!=='object')throw Error('月度基线无效');
+      cleanBaseline[month]={};
+      for(const [category,amount] of Object.entries(totals)){
+        if(!data.categories.includes(category)||!Number.isSafeInteger(amount)||amount<0||amount>999999999999)throw Error('月度金额无效');
+        cleanBaseline[month][category]=amount;
+      }
+    }
+  }
+  const cleanCounts={};
+  for(const [month,count] of Object.entries(data.baselineCounts||{})){
+    if(!(month in cleanBaseline)||!Number.isSafeInteger(count)||count<0||count>1000000)throw Error('月度计数无效');
+    cleanCounts[month]=count;
+  }
+  const initial=Array.isArray(data.initialEntries)?data.initialEntries.map(cleanEntry):[];
+  const maxima={};
+  for(const [month,value] of Object.entries(data.knownMax||{})){
+    if(!(month in cleanBaseline)||!Number.isSafeInteger(value.amount)||value.amount<0||typeof value.content!=='string'||value.content.length>200)throw Error('月度最高金额无效');
+    maxima[month]={amount:value.amount,content:value.content};
+  }
+  return {entries:data.entries.map(cleanEntry),categories:data.categories,baseline:cleanBaseline,counts:cleanCounts,initial,maxima};
+}
+function applyRestore(data){
+  entries.splice(0,entries.length,...data.entries);categories.splice(0,categories.length,...data.categories);initialEntries.splice(0,initialEntries.length,...data.initial);for(const key of Object.keys(baselineCategories))delete baselineCategories[key];Object.assign(baselineCategories,data.baseline);for(const key of Object.keys(baselineCounts))delete baselineCounts[key];Object.assign(baselineCounts,data.counts);for(const key of Object.keys(knownMax))delete knownMax[key];Object.assign(knownMax,data.maxima);
+  queue.splice(0);nextId=entries.length+100;currentFilter='全部';$('#search').value='';currentMonth=entries[0]?.date.slice(0,7)||'2026-11';allMonths=true;expandedCategory=null;render();$('#backup-message').textContent='示例恢复完成，已替换设计稿数据。真实手机账本未改动。';showToast('设计稿示例已恢复，刷新后仍会重置');
+}
+function prepareFiles(files){
+  const selected=[...files].filter(file=>['image/jpeg','image/png','image/webp'].includes(file.type)).slice(0,12);
+  if(!selected.length)return showToast('请选择 JPG、PNG 或 WebP 截图');
+  if(selected.some(file=>file.size>12*1024*1024))return showToast('设计预览每张截图上限 12MB');
+  for(const file of selected){const photo=URL.createObjectURL(file);urls.add(photo);const item={id:nextQueueId++,name:file.name,state:'pending',photo,drafts:[],local:true};queue.unshift(item);setTimeout(()=>{if(!queue.includes(item))return;item.state='processing';item.elapsed=0;renderQueue();},400);setTimeout(()=>{if(!queue.includes(item))return;item.state='done';item.duration='2.0 秒（模拟）';item.drafts=engine==='cloud'?[sampleDraft(4800,'街角咖啡','冰美式 ×2、可颂 ×1')]:[sampleDraft(4800,'','','餐饮')];if(engine==='cloud')item.usage={input:2160,output:168,total:2328};item.note='固定示例结果，与所选图片无关；本 HTML 不执行提取。';renderQueue();},2000);}
+  $('#file-previews').innerHTML=selected.map(file=>`<span class="status-tag">${esc(file.name)}</span>`).join('');$('#file-status').textContent=`已选择 ${selected.length} 张，仅本地演示，不上传`;queueEmpty=false;$('#import-dialog').close();navigate('queue');renderQueue();$('#file-input').value='';
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');if(!button)return;
+  if(button.dataset.page)navigate(button.dataset.page);
+  if(button.hasAttribute('data-back'))navigate(currentPage==='dev'?'models':'settings');
+  if(button.hasAttribute('data-close'))button.closest('dialog').close();
+  const action=button.dataset.action;
+  if(action==='import')$('#import-dialog').showModal();
+  if(action==='ledger-scope'){allMonths=!allMonths;renderEntries();}
+  if(action==='clear-search'){currentFilter='全部';$('#search').value='';renderEntries();}
+  if(button.dataset.filter){currentFilter=button.dataset.filter;renderEntries();}
+  if(button.dataset.entry)openDetail(Number(button.dataset.entry));
+  if(button.dataset.categoryFilter){currentFilter=button.dataset.categoryFilter;allMonths=false;$('#search').value='';renderEntries();navigate('ledger');}
+  if(button.dataset.expandCategory){expandedCategory=expandedCategory===button.dataset.expandCategory?null:button.dataset.expandCategory;renderOverview();}
+  if(button.dataset.quickCategory){$('#field-category').value=button.dataset.quickCategory;renderQuickCategories();}
+  if(button.dataset.queueView){queueEmpty=button.dataset.queueView==='empty';renderQueue();}
+  if(button.dataset.queuePhoto)openPhoto(queue.find(item=>item.id===Number(button.dataset.queuePhoto))?.photo);
+  if(action==='detail-photo')openPhoto($('#detail-dialog').dataset.photo);
+  if(button.dataset.queueConfirm)openDetail(null,{queueId:Number(button.dataset.queueConfirm),index:Number(button.dataset.draftIndex)});
+  if(button.dataset.queueSave){
+    const item=queue.find(item=>item.id===Number(button.dataset.queueSave));
+    const index=Number(button.dataset.draftIndex),draft=item?.drafts[index];
+    if(!draft||draft.confirmed)return;
+    commitDraft(item,index,{...draft,date:draft.date||new Date().toLocaleDateString('en-CA')});
+    render();showToast('已直接入账，需要修改时可在账目详情编辑');
+  }
+  if(button.dataset.queueAll){const item=queue.find(item=>item.id===Number(button.dataset.queueAll));showConfirm('全部确认入账？',`这张截图还有 ${queueRemaining(item)} 单待确认。请先核对金额、日期与类别。只会写入当前示例账本。`,'全部入账',()=>{item.drafts.forEach((draft,index)=>{if(!draft.confirmed)commitDraft(item,index,{...draft,date:draft.date||new Date().toLocaleDateString('en-CA')});});render();showToast('本张截图的剩余示例已全部入账');});}
+  if(button.dataset.queueStep){const item=queue.find(item=>item.id===Number(button.dataset.queueStep));if(item.state==='pending')item.state='processing';else{item.state='done';item.duration='3.0 秒';item.drafts=[sampleDraft(3200,'','','餐饮')];item.note='手动切换的模拟结果，不是真实提取。';}renderQueue();}
+  if(action==='detail-cancel'){
+    if(editingId)$('#detail-dialog').close();else showConfirm('放弃这条提取结果？','不创建账目记录，返回导入队列。原始截图与其他提取结果保留。','放弃',()=>{$('#detail-dialog').close();draftContext=null;showToast('未入账，提取结果仍可在队列重新核对');});
+  }
+  if(action==='entry-delete'){const id=editingId,entry=entries.find(e=>e.id===id);showConfirm('删除这条账目？',`「${entry.content||entry.merchant||entry.category}」将从示例账本移除。真实手机数据不受影响。`,'删除',()=>{const entry=entries.find(e=>e.id===id);if($('#delete-photo').checked&&entry.photo){const photo=entry.photo;entries.forEach(e=>{if(e.photo===photo)e.photo='';});}entries.splice(entries.findIndex(e=>e.id===id),1);$('#detail-dialog').close();render();showToast('已删除示例账目，刷新可恢复');},Boolean(entry.photo));}
+  if(action==='category-add')openCategory();
+  if(button.dataset.categoryRename!==undefined)openCategory(Number(button.dataset.categoryRename));
+  if(button.dataset.categoryDelete!==undefined){const index=Number(button.dataset.categoryDelete),name=categories[index];showConfirm(`删除「${name}」？`,'该类别下的账目不会删除，将归入「其他」。','删除类别',()=>{renameEverywhere(name,'其他');categories.splice(categories.indexOf(name),1);render();showToast('类别已删除，相关示例账目已归入其他');});}
+  if(button.dataset.categoryUp!==undefined)moveCategory(Number(button.dataset.categoryUp),Number(button.dataset.categoryUp)-1);
+  if(button.dataset.categoryDown!==undefined)moveCategory(Number(button.dataset.categoryDown),Number(button.dataset.categoryDown)+1);
+  if(button.dataset.engine){if(button.dataset.engine==='cloud'&&!cloudConsent){const raw=$('#cloud-url').value.trim();let host='你填写的接口地址';try{host=new URL(raw).host;}catch{}showConfirm('开启云端识别？',`真实 App 开启后会将压缩截图上传到 ${host}。截图可能包含商家、商品、金额和订单号等隐私信息。仅在信任服务时开启。当前 HTML 不会上传。`,'我已知晓，开启',()=>{cloudConsent=true;engine='cloud';renderEngine();});}else{engine=button.dataset.engine;renderEngine();}}
+  if(action==='toggle-key'){const key=$('#cloud-key');key.type=key.type==='password'?'text':'password';button.textContent=key.type==='password'?'显示':'隐藏';}
+  if(action==='test-cloud'){let valid=false;try{valid=new URL($('#cloud-url').value).protocol==='https:';}catch{}$('#cloud-test-result').textContent=valid&&$('#cloud-model').value.trim()?'本地格式检查通过。连接成功 / 失败提示将在此显示；本设计稿不发送请求。':'请填写有效 HTTPS 接口地址与视觉模型名称。';}
+  if(button.dataset.downloadStart)startDownload(button.dataset.downloadStart);
+  if(button.dataset.downloadCancel)cancelDownload(button.dataset.downloadCancel);
+  if(action==='export')exportCSV();
+  if(action==='backup-export')exportBackup();
+  if(action==='update'){$('#update-dialog').showModal();}
+  if(button.hasAttribute('data-download-demo'))showToast('仅演示下载入口，不会联网下载或安装 APK');
+  if(button.dataset.zoom){if(button.dataset.zoom==='reset')resetZoom();else{zoom=Math.max(1,Math.min(5,zoom+(button.dataset.zoom==='in'?.5:-.5)));if(zoom===1){panX=0;panY=0;}applyZoom();}}
+  if(button.dataset.dev){const step=button.dataset.dev;if(step==='ocr')$('#dev-ocr').textContent='[模拟 OCR]\n实付款 ¥48.00\n付款时间 2026-11-25\n街角咖啡';if(step==='llm')$('#dev-llm').textContent='[模拟推理]\n{"amountPaid":48,"datePaid":"2026-11-25","category":"餐饮"}';if(['e2e','litert'].includes(step))$('#dev-draft').textContent=`[模拟 ${step==='litert'?'LiteRT-LM':'llama.cpp'} 端到端]\n{"amountPaid":48,"datePaid":"2026-11-25","category":"餐饮"}\n端侧不输出商家与具体内容。`;$('#dev-status').textContent='演示完成，未加载真实模型';}
+});
+$('#confirm-accept').addEventListener('click',()=>{const callback=confirmCallback;confirmCallback=null;$('#confirm-dialog').close();callback?.();});
+$('#search').addEventListener('input',renderEntries);
+$('#month-select').addEventListener('change',event=>selectMonth(event.target.value));
+$('#field-amount').addEventListener('input',event=>{const value=Number(event.target.value);$('#detail-display').textContent='¥'+money(Number.isFinite(value)?Math.round(value*100):0);});
+$('#field-category').addEventListener('input',renderQuickCategories);
+$('#file-input').addEventListener('change',event=>prepareFiles(event.target.files));
+$('#demo-extract').addEventListener('click',()=>{$('#import-dialog').close();queueEmpty=false;navigate('queue');});
+$('#entry-form').addEventListener('submit',event=>{
+  event.preventDefault();const amount=Math.round(Number($('#field-amount').value)*100),date=$('#field-date').value,category=$('#field-category').value.trim();
+  if(!Number.isSafeInteger(amount)||amount<1||amount>999999999||!dateValid(date)||!/^20\d{2}-/.test(date)||!category||category.length>32){$('#form-error').hidden=false;$('#form-error').textContent='请核对金额范围、2000—2099 年内的有效日期与非空类别。';return;}
+  if(!categories.includes(category)){categories.splice(categories.length-1,0,category);}
+  const value={amount,date,category,content:$('#field-content').value.trim(),merchant:$('#field-merchant').value.trim()};
+  if(editingId)Object.assign(entries.find(entry=>entry.id===editingId),value);else if(draftContext){const item=queue.find(item=>item.id===draftContext.queueId);commitDraft(item,draftContext.index,value);}
+  $('#detail-dialog').close();render();showToast(editingId?'示例账目已更新，原页面位置保留':'已确认入账，可在账目页查看');
+});
+$('#category-form').addEventListener('submit',event=>{event.preventDefault();const name=$('#category-name').value.trim();if(!name||name.length>32||categories.some((category,index)=>category===name&&index!==categoryTarget)){$('#category-error').hidden=false;$('#category-error').textContent='类别名不能为空或重复，最长 32 字。';return;}if(categoryTarget===null)categories.splice(categories.length-1,0,name);else{const old=categories[categoryTarget];categories[categoryTarget]=name;renameEverywhere(old,name);}$('#category-dialog').close();render();showToast('示例类别已保存');});
+$('#category-list').addEventListener('dragstart',event=>{const row=event.target.closest('[data-category-row]');if(!row)return;draggedCategory=Number(row.dataset.categoryRow);row.classList.add('dragging');event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(draggedCategory));});
+$('#category-list').addEventListener('dragover',event=>{if(event.target.closest('[data-category-row]'))event.preventDefault();});
+$('#category-list').addEventListener('drop',event=>{event.preventDefault();const row=event.target.closest('[data-category-row]');if(row&&draggedCategory!==null)moveCategory(draggedCategory,Number(row.dataset.categoryRow));draggedCategory=null;});
+$('#category-list').addEventListener('dragend',()=>{$$('.dragging').forEach(row=>row.classList.remove('dragging'));draggedCategory=null;});
+let categoryPointer=null;
+$('#category-list').addEventListener('pointerdown',event=>{if(event.pointerType==='mouse'||!event.target.closest('.drag-handle'))return;const row=event.target.closest('[data-category-row]');categoryPointer={from:Number(row.dataset.categoryRow),startY:event.clientY};event.target.closest('.drag-handle').setPointerCapture(event.pointerId);});
+$('#category-list').addEventListener('pointerup',event=>{if(!categoryPointer)return;const row=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-category-row]');if(row&&Math.abs(event.clientY-categoryPointer.startY)>12)moveCategory(categoryPointer.from,Number(row.dataset.categoryRow));categoryPointer=null;});
+$('#category-list').addEventListener('pointercancel',()=>categoryPointer=null);
+$('#model-scenario').addEventListener('change',event=>{Object.values(modelState.timers).forEach(clearInterval);const scenario=event.target.value;Object.assign(modelState,{ready:scenario==='ready',ocr:scenario==='ready',ram:scenario==='lowram'?6:12,modelStatus:scenario==='failure'?'failed':'idle',ocrStatus:'idle',modelProgress:scenario==='failure'?30:0,ocrProgress:0,onboarding:scenario!=='ready'});renderModels();});
+document.addEventListener('change',event=>{
+  if(event.target.name==='model-source')modelState.source=Number(event.target.value);
+  if(event.target.id==='local-model-file'){const file=event.target.files[0];if(!file)return;if(!file.name.endsWith('.litertlm'))return showToast('请选择 .litertlm 文件');showConfirm('导入识别模型？',`选择了 ${file.name}。实际 App 会替换现有模型。HTML 只改变就绪状态，不读取、安装模型。`,'演示导入',()=>{modelState.ready=true;renderModels();});}
+  if(event.target.id==='local-ocr-files'){const files=[...event.target.files];if(files.length!==3||files.some(file=>!file.name.endsWith('.onnx')))return showToast('请选择 det / rec / cls 三个 .onnx 模型文件');modelState.ocr=true;renderModels();showToast('OCR 就绪状态已更新（模拟）');}
+  if(event.target.id==='dev-image'&&event.target.files.length){$$('[data-dev]').forEach(button=>{if(button.dataset.dev!=='llm')button.disabled=false;});$('#dev-status').textContent='已选截图（仅模拟，不运行真实提取）';}
+  if(event.target.id==='dev-model'&&event.target.files.length){$('[data-dev="llm"]').disabled=false;$('#dev-status').textContent='已选 GGUF（仅演示选择，不加载模型）';}
+});
+$('#restore-file').addEventListener('change',async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{if(file.size>24*1024*1024)throw Error('设计稿备份上限 24MB');let data,files=null;const buffer=await file.arrayBuffer();if(new Uint8Array(buffer)[0]===80){files=readPreviewZip(buffer);data=JSON.parse(decoder.decode(files.get('backup.json')));}else data=JSON.parse(decoder.decode(buffer));pendingRestore=validateRestore(data,files);showConfirm('确认恢复备份？','将清空当前设计稿内全部示例账目与类别，并替换为备份内容。此预览操作不可撤销，建议先导出备份。不会改动手机账本。','替换并恢复',()=>{applyRestore(pendingRestore);pendingRestore=null;});}catch(error){$('#backup-message').textContent=error.message;showToast(error.message);}event.target.value='';
+});
+const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const value=$('#theme-select').value;document.documentElement.dataset.theme=value==='system'?(systemTheme.matches?'dark':'light'):value;}
+$('#theme-select').addEventListener('change',applyTheme);systemTheme.addEventListener('change',applyTheme);
+const stage=$('#photo-stage');
+stage.addEventListener('wheel',event=>{event.preventDefault();zoom=Math.max(1,Math.min(5,zoom+(event.deltaY<0?.2:-.2)));if(zoom===1){panX=0;panY=0;}applyZoom();},{passive:false});
+stage.addEventListener('pointerdown',event=>{pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});stage.setPointerCapture(event.pointerId);lastPinch=0;});
+stage.addEventListener('pointermove',event=>{if(!pointers.has(event.pointerId))return;const old=pointers.get(event.pointerId);pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});if(pointers.size===2){const [a,b]=[...pointers.values()],distance=Math.hypot(a.x-b.x,a.y-b.y);if(lastPinch)zoom=Math.max(1,Math.min(5,zoom*distance/lastPinch));lastPinch=distance;}else if(zoom>1){panX+=event.clientX-old.x;panY+=event.clientY-old.y;}applyZoom();});
+for(const type of ['pointerup','pointercancel'])stage.addEventListener(type,event=>{pointers.delete(event.pointerId);lastPinch=0;});
+$('#photo-dialog').addEventListener('close',()=>{pointers.clear();resetZoom();});
+$$('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}));
+window.addEventListener('beforeunload',()=>urls.forEach(url=>URL.revokeObjectURL(url)));
+render();renderEngine();renderModels();applyTheme();
+
+</script>
+</body>
+</html>

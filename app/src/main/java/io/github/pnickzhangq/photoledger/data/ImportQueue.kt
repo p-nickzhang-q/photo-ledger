@@ -173,9 +173,9 @@ class ImportQueue(
      * 无日期草稿按导入当天入账（策略在队列层，S2 可测）。
      * 返回入账的 Draft；状态非 Done / 下标越界 / 已确认过返回 null。
      */
-    suspend fun confirmDraft(item: ImportItem, index: Int): Draft? = mutex.withLock {
-        val idx = _items.value.indexOfFirst { it.hash == item.hash }
-        if (idx < 0) null else confirmLocked(idx, index)
+    suspend fun confirmDraft(item: ImportItem, index: Int, editedDraft: Draft? = null): Draft? = mutex.withLock {
+        val idx = _items.value.indexOfFirst { it.hash == item.hash && it.state is ImportState.Done }
+        if (idx < 0) null else confirmLocked(idx, index, editedDraft)
     }
 
     /** 该项全部未确认单一次入账，返回本次入账的 Draft 列表（无可确认单返回空）。 */
@@ -190,10 +190,10 @@ class ImportQueue(
      * 单条确认的落库 + 状态推进（调用方须持锁；repo.confirm 在锁内串行执行，
      * 防止两次快速点击读到过期 confirmed 集合互相覆盖）。
      */
-    private suspend fun confirmLocked(idx: Int, index: Int): Draft? {
+    private suspend fun confirmLocked(idx: Int, index: Int, editedDraft: Draft? = null): Draft? {
         val state = _items.value[idx].state as? ImportState.Done ?: return null
         if (index !in state.drafts.indices || index in state.confirmed) return null
-        val draft = state.drafts[index]
+        val draft = editedDraft ?: state.drafts[index]
         val effective = if (draft.datePaid.isBlank()) {
             // 空日期兜底：截图文件时间（≈支付时间）优先于「导入当天」——补导历史截图不记错天
             draft.copy(datePaid = _items.value[idx].fallbackDate ?: java.time.LocalDate.now().toString())
@@ -210,10 +210,11 @@ class ImportQueue(
             photoBytes = _items.value[idx].bytes,
         )
         val confirmed = state.confirmed + index
-        val newState = if (confirmed.size == state.drafts.size) {
-            ImportState.Confirmed(state.drafts)
+        val drafts = state.drafts.toMutableList().also { it[index] = effective }
+        val newState = if (confirmed.size == drafts.size) {
+            ImportState.Confirmed(drafts)
         } else {
-            state.copy(confirmed = confirmed)
+            state.copy(drafts = drafts, confirmed = confirmed)
         }
         _items.value = _items.value.toMutableList().also { it[idx] = it[idx].copy(state = newState) }
         return effective

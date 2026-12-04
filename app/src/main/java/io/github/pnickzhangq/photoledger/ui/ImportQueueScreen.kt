@@ -7,6 +7,17 @@ package io.github.pnickzhangq.photoledger.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +72,7 @@ fun ImportQueueScreen(
     onImportFromGallery: () -> Unit,
     onConfirmDraft: (ImportItem, Int) -> Unit,
     onConfirmAll: (ImportItem) -> Unit,
+    onReviewDraft: (ImportItem, Int) -> Unit = { _, _ -> },
 ) {
     var previewItem by remember { mutableStateOf<ImportItem?>(null) }
     if (items.isEmpty()) {
@@ -72,19 +84,25 @@ fun ImportQueueScreen(
         ) {
             Text("队列还空着", style = MaterialTheme.typography.titleMedium)
             Text(
-                "从相册多选订单截图，或在相册/微信里「分享」到照片记账，\n逐张识别后在这里确认入账。",
+                "从相册多选订单截图，或在相册/微信里「分享」到拾账，\n逐张识别后在这里确认入账。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(onClick = onImportFromGallery) { Text("从相册导入截图") }
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item {
+                PageHeading("导入队列。", "截图到这里，账目由你确认。")
+                Spacer(Modifier.height(8.dp))
+                Text("提取不等于入账 · 一张截图支持多条结果", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             items(items) { item ->
                 ImportItemCard(
                     item,
                     onConfirmDraft,
                     onConfirmAll,
+                    onReviewDraft,
                     onImageClick = { previewItem = item },
                 )
             }
@@ -102,28 +120,32 @@ fun ImportQueueScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImportItemCard(
     item: ImportItem,
     onConfirmDraft: (ImportItem, Int) -> Unit,
     onConfirmAll: (ImportItem) -> Unit,
+    onReviewDraft: (ImportItem, Int) -> Unit,
     onImageClick: () -> Unit,
 ) {
     val doneState = item.state as? ImportState.Done
     val confirmedState = item.state as? ImportState.Confirmed
     Card(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = when (item.state) {
             is ImportState.Failed -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             is ImportState.Duplicate -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            else -> CardDefaults.cardColors()
+            else -> CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
         },
     ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // 头行：缩略图 + 状态图标 + 文件名（Done 之外的状态带状态说明）
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // 缩略图：让用户能对上是哪张截图（截断 128px 解码，避免整图内存占用）；点击全屏放大
                 AsyncImage(
@@ -141,12 +163,12 @@ private fun ImportItemCard(
                 val icon: androidx.compose.ui.graphics.vector.ImageVector
                 val tint: Color
                 when (item.state) {
-                    is ImportState.Pending -> { icon = Icons.Filled.Schedule; tint = Color.Gray }
+                    is ImportState.Pending -> { icon = Icons.Filled.Schedule; tint = MaterialTheme.colorScheme.onSurfaceVariant }
                     is ImportState.Processing -> { icon = Icons.Filled.Schedule; tint = MaterialTheme.colorScheme.primary }
                     is ImportState.Done -> { icon = Icons.Filled.CheckCircle; tint = MaterialTheme.colorScheme.primary }
-                    is ImportState.Confirmed -> { icon = Icons.Filled.CheckCircle; tint = Color(0xFF2E7D32) }
+                    is ImportState.Confirmed -> { icon = Icons.Filled.CheckCircle; tint = MaterialTheme.colorScheme.primary }
                     is ImportState.Failed -> { icon = Icons.Filled.Error; tint = MaterialTheme.colorScheme.error }
-                    is ImportState.Duplicate -> { icon = Icons.Filled.ContentCopy; tint = Color.Gray }
+                    is ImportState.Duplicate -> { icon = Icons.Filled.ContentCopy; tint = MaterialTheme.colorScheme.onSurfaceVariant }
                 }
                 Icon(icon, contentDescription = null, tint = tint)
                 Column(Modifier.weight(1f)) {
@@ -195,25 +217,30 @@ private fun ImportItemCard(
             val confirmedSet = doneState?.confirmed ?: drafts.indices.toSet()
             if (doneState != null || confirmedState != null) {
                 drafts.forEachIndexed { i, d ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        // 商家退出模型输出（留空后补）：空商家不再占位
-                        val summary = buildString {
-                            if (d.merchant.isNotBlank()) append(d.merchant + " ")
-                            append("¥${d.amountPaid} @${d.datePaid.take(10).ifEmpty { "无日期（入账时填今天）" }}")
-                        }
-                        Text("✓ $summary", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AmountText(d.amountPaid, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            listOf(d.content.ifBlank { d.merchant.ifBlank { d.category } }, d.datePaid.take(10).ifBlank { item.fallbackDate ?: "无日期（入账时填今天）" }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (d.needsReview && i !in confirmedSet) Text("请重点核对金额与付款时间", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         if (i in confirmedSet) {
-                            Text(
-                                "已入账",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF2E7D32),
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Icon(Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                                StatusLabel("已入账")
+                            }
                         } else {
-                            Button(onClick = { onConfirmDraft(item, i) }) { Text("入账") }
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = { onReviewDraft(item, i) }) {
+                                    Icon(Icons.Outlined.Edit, null, Modifier.size(16.dp))
+                                    Text("核对 / 编辑", Modifier.padding(start = 8.dp))
+                                }
+                                Button(onClick = { onConfirmDraft(item, i) }) {
+                                    Icon(Icons.Outlined.Check, null, Modifier.size(16.dp))
+                                    Text("入账", Modifier.padding(start = 8.dp))
+                                }
+                            }
                         }
                     }
                 }
@@ -221,7 +248,10 @@ private fun ImportItemCard(
                     OutlinedButton(
                         onClick = { onConfirmAll(item) },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("全部入账") }
+                    ) {
+                        Icon(Icons.Outlined.DoneAll, null, Modifier.size(18.dp))
+                        Text("全部入账", Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }

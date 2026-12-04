@@ -61,13 +61,14 @@ fun ModelManageScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        PageHeading("端侧提取，离线也从容。", "一次准备，之后无需联网。")
         // ---- 模型状态 ----
         if (modelFile != null) {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("✓ 识别模型已就绪", fontWeight = FontWeight.Bold)
                     Text("${modelFile.name}（${formatGb(modelFile.length())}）", style = MaterialTheme.typography.bodySmall)
                     Text(
@@ -81,9 +82,9 @@ fun ModelManageScreen(
             }
         } else {
             // ---- 首启引导：模型页同时是首启引导页 ----
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("欢迎使用照片记账", fontWeight = FontWeight.Bold)
+            Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("欢迎使用拾账", fontWeight = FontWeight.Bold)
                     Text(
                         "本 App 用端侧 AI 从订单截图中识别金额、日期和类别。" +
                             "首次使用需要下载识别模型（${ModelManager.SIZE_HINT}），" +
@@ -98,8 +99,8 @@ fun ModelManageScreen(
         }
 
         // ---- RAM 预检 ----
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Card(Modifier.fillMaxWidth(), colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val ramGb = String.format(Locale.US, "%.1f", totalRamBytes / 1e9)
                 if (ramOk) {
                     Text("✓ 设备内存 $ramGb GB，满足运行要求（≥8GB）")

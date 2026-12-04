@@ -82,9 +82,13 @@ fun EntryEditScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        LedgerPanel(Modifier.fillMaxWidth()) {
+            Text("实付款 · CNY", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AmountText(state.amount.toDoubleOrNull() ?: entry.amountPaid, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+        }
         if (entry.photoPath != null && photoDir != null) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
@@ -118,7 +122,7 @@ fun EntryEditScreen(
             label = { Text("类别") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {

@@ -112,10 +112,13 @@ fun CategoryManageScreen(
 
     // 底部留白避让 FAB
     LazyColumn(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        Modifier.fillMaxSize().padding(horizontal = 24.dp),
         state = listState,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 88.dp),
     ) {
+        item(key = "heading") {
+            PageHeading("给支出，合适的位置。", "长按把手排序，修改会同步到已有账目。", Modifier.padding(vertical = 24.dp))
+        }
         items(shown, key = { it.id }) { c ->
             val dragging = draggingId == c.id
             Row(
@@ -126,7 +129,7 @@ fun CategoryManageScreen(
                     .zIndex(if (dragging) 1f else 0f)
                     .graphicsLayer { translationY = if (dragging) dragOffset else 0f }
                     .background(if (dragging) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 12.dp),
             ) {
                 // 拖拽热区只覆盖「手柄 + 名称」，避开右侧重命名/删除按钮（长按不误触操作）
                 Row(
@@ -148,7 +151,7 @@ fun CategoryManageScreen(
                                     if (from < 0) return@detectDragGesturesAfterLongPress
                                     // 行高从 LazyListState 取，越半行即与邻居交换
                                     val rowHeight = listState.layoutInfo.visibleItemsInfo
-                                        .firstOrNull { it.index == from }?.size?.toFloat()
+                                        .firstOrNull { it.key == c.id }?.size?.toFloat()
                                         ?: return@detectDragGesturesAfterLongPress
                                     if (rowHeight <= 0f) return@detectDragGesturesAfterLongPress
                                     val to = when {
@@ -189,7 +192,7 @@ fun CategoryManageScreen(
             item(key = "fallback") {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                 ) {
                     Spacer(Modifier.width(28.dp))
                     Text(f.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1)

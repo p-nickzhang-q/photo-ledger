@@ -375,6 +375,34 @@ class ImportQueueTest {
     }
 
     @Test
+    fun `核对编辑后入账保留图片用量与队列状态且重复点击幂等`() = runTest {
+        val fake = FakeExtractor(mapOf("image-one" to ExtractionOutcome.Success(listOf(draftA, draftB), usage = TokenUsage(100, 20, 120))))
+        val queue = queueWith(fake)
+        queue.enqueue(img1, "a.png", fallbackDate = "2026-09-13")
+        queue.runPending()
+        val item = queue.items.value.single()
+        val edited = draftA.copy(merchant = "拾账测试商家", content = "咖啡与面包", amountPaid = 48.5, datePaid = "", category = "餐饮")
+
+        val saved = queue.confirmDraft(item, 0, edited)
+
+        assertEquals("2026-09-13", saved?.datePaid)
+        val partial = queue.items.value.single().state as ImportState.Done
+        assertEquals(setOf(0), partial.confirmed)
+        assertEquals(saved, partial.drafts[0])
+        val entry = db.entryDao().observeAll().first().single()
+        assertEquals("咖啡与面包", entry.content)
+        assertEquals("拾账测试商家", entry.merchant)
+        assertEquals(48.5, entry.amountPaid, 0.001)
+        assertEquals(120, entry.totalTokens)
+        assertTrue(entry.photoPath != null)
+        assertEquals(null, queue.confirmDraft(item, 0, edited.copy(amountPaid = 99.0)))
+        assertEquals(1, db.entryDao().count())
+        queue.confirmAll(item)
+        assertEquals(2, db.entryDao().count())
+        assertTrue(queue.items.value.single().state is ImportState.Confirmed)
+    }
+
+    @Test
     fun `有日期草稿不受兜底影响`() = runTest {
         val fake = FakeExtractor(mapOf("image-one" to ExtractionOutcome.Success(listOf(draftA))))
         val queue = queueWith(fake)
