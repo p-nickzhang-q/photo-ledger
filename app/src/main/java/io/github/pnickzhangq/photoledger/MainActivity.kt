@@ -604,6 +604,7 @@ class MainActivity : ComponentActivity() {
                         onConfirmDraft = ::confirmFromQueue,
                         onConfirmAll = ::confirmAllFromQueue,
                         onReviewDraft = { item, index -> navigate(Page.QueueReview(item, index)) },
+                        onRemove = ::removeFromQueue,
                     )
                     is Page.Settings -> SettingsScreen(
                         cloudEnabled = cloudPrefs.config().engine == RecognitionEngine.CLOUD,
@@ -1007,6 +1008,17 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Toast.makeText(this@MainActivity, e.message ?: "入账失败，请重试", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    /** 队列中移除不想要的记录（已入账/提取中不可移除）。 */
+    private fun removeFromQueue(item: io.github.pnickzhangq.photoledger.data.ImportItem) {
+        lifecycleScope.launch {
+            try { ensureImportQueue().remove(item) }
+            catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                Toast.makeText(this@MainActivity, e.message ?: "移除失败，请重试", Toast.LENGTH_LONG).show()
             }
         }
     }

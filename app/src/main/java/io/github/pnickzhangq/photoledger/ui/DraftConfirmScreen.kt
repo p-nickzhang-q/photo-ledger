@@ -2,7 +2,9 @@
 // 确认 → Entry 落库；放弃 → 不留痕返回。确认前任意字段可编辑（验收项）。
 package io.github.pnickzhangq.photoledger.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,6 +31,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -58,11 +62,23 @@ fun DraftConfirmScreen(
     var amount by remember { mutableStateOf(draft.amountPaid.toString()) }
     var date by remember { mutableStateOf(draft.datePaid.take(10)) }
     var category by remember { mutableStateOf(draft.category) }
+    var focusedField by remember { mutableStateOf<String?>(null) }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun dismissEditing() {
+        focusManager.clearFocus()
+        keyboard?.hide()
+        focusedField = null
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) { dismissEditing() }
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -89,24 +105,28 @@ fun DraftConfirmScreen(
         // ---- 可编辑字段 ----
         OutlinedTextField(
             value = merchant, onValueChange = { merchant = it },
-            label = { Text("商家") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            label = { Text("商家") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().trackFocus("merchant", { focusedField }, { focusedField = it }),
         )
         OutlinedTextField(
             value = content, onValueChange = { content = it },
             label = { Text("具体内容（可选）") },
             placeholder = { Text("如：冰美式×2、可颂") },
-            minLines = 1, maxLines = 4, modifier = Modifier.fillMaxWidth(),
+            minLines = 1, maxLines = 4,
+            modifier = Modifier.fillMaxWidth().trackFocus("content", { focusedField }, { focusedField = it }),
         )
         OutlinedTextField(
             value = amount, onValueChange = { amount = it },
-            label = { Text("实付款金额") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            label = { Text("实付款金额") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().trackFocus("amount", { focusedField }, { focusedField = it }),
         )
         DateField(value = date, onValueChange = { date = it })
 
         // 类别：文本框 + 快选（类别列表来自类别体系，票 08；FlowRow 适配任意数量）
         OutlinedTextField(
             value = category, onValueChange = { category = it },
-            label = { Text("类别") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            label = { Text("类别") }, singleLine = true,
+            modifier = Modifier.fillMaxWidth().trackFocus("category", { focusedField }, { focusedField = it }),
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -114,7 +134,11 @@ fun DraftConfirmScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             categories.forEach { c ->
-                OutlinedButton(onClick = { category = c }) { Text(c, style = MaterialTheme.typography.labelMedium) }
+                if (c == category) {
+                    Button(onClick = { category = c }) { Text(c, style = MaterialTheme.typography.labelMedium) }
+                } else {
+                    OutlinedButton(onClick = { category = c }) { Text(c, style = MaterialTheme.typography.labelMedium) }
+                }
             }
         }
 

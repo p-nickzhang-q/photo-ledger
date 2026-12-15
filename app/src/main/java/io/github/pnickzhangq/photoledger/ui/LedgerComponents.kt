@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -141,4 +142,18 @@ fun StatusLabel(text: String, modifier: Modifier = Modifier, error: Boolean = fa
         color = if (error) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
         contentColor = if (error) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
     ) { Text(text, Modifier.padding(horizontal = 12.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall) }
+}
+
+
+/** 记录当前聚焦的输入框 key（用于编辑态下收键盘 / 拦截图片点击）。 */
+internal fun Modifier.trackFocus(
+    key: String,
+    focusedKey: () -> String?,
+    onKeyChange: (String?) -> Unit,
+): Modifier = onFocusChanged { state ->
+    if (state.isFocused) {
+        onKeyChange(key)
+    } else if (focusedKey() == key) {
+        onKeyChange(null)
+    }
 }

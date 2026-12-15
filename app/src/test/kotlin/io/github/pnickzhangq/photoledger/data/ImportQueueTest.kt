@@ -268,6 +268,36 @@ class ImportQueueTest {
         assertEquals(1, db.entryDao().count())
     }
 
+    // ---- 队列移除 ----
+
+    @Test
+    fun `未入账项可移除——移除后同图可重新导入`() = runTest {
+        val fake = FakeExtractor(mapOf("image-one" to ExtractionOutcome.Success(listOf(draftA))))
+        val queue = queueWith(fake)
+        queue.enqueue(img1, "a.png")
+        queue.runPending()
+        val item = queue.items.value.single()
+
+        assertTrue(queue.remove(item))
+        assertTrue(queue.items.value.isEmpty())
+
+        queue.enqueue(img1, "a-again.png")
+        assertTrue(queue.items.value.single().state is ImportState.Pending)
+    }
+
+    @Test
+    fun `已入账项不可移除——账本记录不受影响`() = runTest {
+        val fake = FakeExtractor(mapOf("image-one" to ExtractionOutcome.Success(listOf(draftA))))
+        val queue = queueWith(fake)
+        queue.enqueue(img1, "a.png")
+        queue.runPending()
+        queue.confirmAll(queue.items.value.single())
+
+        assertTrue(!queue.remove(queue.items.value.single()))
+        assertEquals(1, queue.items.value.size)
+        assertEquals(1, db.entryDao().count())
+    }
+
     // ---- 一图多单逐条确认（票 07 扩展位启用） ----
 
     @Test

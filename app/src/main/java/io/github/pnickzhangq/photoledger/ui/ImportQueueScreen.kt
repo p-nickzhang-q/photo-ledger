@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.TextButton
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +45,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,8 +76,10 @@ fun ImportQueueScreen(
     onConfirmDraft: (ImportItem, Int) -> Unit,
     onConfirmAll: (ImportItem) -> Unit,
     onReviewDraft: (ImportItem, Int) -> Unit = { _, _ -> },
+    onRemove: (ImportItem) -> Unit = {},
 ) {
     var previewItem by remember { mutableStateOf<ImportItem?>(null) }
+    var pendingDelete by remember { mutableStateOf<ImportItem?>(null) }
     if (items.isEmpty()) {
         // 空态 = 行动邀请：直达本页（顶栏队列图标）时也能一步开始
         Column(
@@ -104,6 +109,7 @@ fun ImportQueueScreen(
                     onConfirmAll,
                     onReviewDraft,
                     onImageClick = { previewItem = item },
+                    onDelete = { pendingDelete = item },
                 )
             }
             item {
@@ -118,6 +124,29 @@ fun ImportQueueScreen(
     previewItem?.let { item ->
         FullscreenPhotoPreview(item = item, onDismiss = { previewItem = null })
     }
+
+    pendingDelete?.let { item ->
+        val confirmedSome = (item.state as? ImportState.Done)?.confirmed?.isNotEmpty() == true
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text("从队列移除这张截图？") },
+            text = {
+                Text(
+                    if (confirmedSome) "已入账的账目不受影响，剩下的识别结果将丢弃。"
+                    else "这张截图的识别结果将丢弃，不会写入账本。",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onRemove(item)
+                    pendingDelete = null
+                }) { Text("移除") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text("取消") }
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -128,6 +157,7 @@ private fun ImportItemCard(
     onConfirmAll: (ImportItem) -> Unit,
     onReviewDraft: (ImportItem, Int) -> Unit,
     onImageClick: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val doneState = item.state as? ImportState.Done
     val confirmedState = item.state as? ImportState.Confirmed
@@ -207,6 +237,16 @@ private fun ImportItemCard(
                             "云端用量：${it.display()}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (item.state !is ImportState.Processing && item.state !is ImportState.Confirmed) {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Outlined.Delete,
+                            contentDescription = "从队列移除",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

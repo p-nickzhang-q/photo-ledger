@@ -155,13 +155,17 @@ class ImportQueue(
                 }
                 val usage = (outcome as? ExtractionOutcome.Success)?.usage
                 mutex.withLock {
-                    _items.value = _items.value.toMutableList().also {
-                        it[next] = item.copy(
-                            state = finalState,
-                            startedAtMs = startedAt,
-                            durationMs = durationMs,
-                            usage = usage,
-                        )
+                    // 按哈希重新定位：提取期间用户可能移除了队列中的其他项，旧下标会错位
+                    val idx = _items.value.indexOfFirst { it.hash == item.hash }
+                    if (idx >= 0) {
+                        _items.value = _items.value.toMutableList().also {
+                            it[idx] = it[idx].copy(
+                                state = finalState,
+                                startedAtMs = startedAt,
+                                durationMs = durationMs,
+                                usage = usage,
+                            )
+                        }
                     }
                 }
             }
@@ -176,6 +180,21 @@ class ImportQueue(
     suspend fun confirmDraft(item: ImportItem, index: Int, editedDraft: Draft? = null): Draft? = mutex.withLock {
         val idx = _items.value.indexOfFirst { it.hash == item.hash && it.state is ImportState.Done }
         if (idx < 0) null else confirmLocked(idx, index, editedDraft)
+    }
+
+    /**
+     * 从队列移除一项（误导入/不想要的记录）。已入账（Confirmed）与提取中（Processing）不可移除。
+     * 未入账项移除时回退其哈希记录，允许之后重新导入同一张截图。
+     */
+    suspend fun remove(item: ImportItem): Boolean = mutex.withLock {
+        val idx = _items.value.indexOfFirst { it.hash == item.hash }
+        if (idx < 0) return false
+        val current = _items.value[idx].state
+        if (current is ImportState.Processing || current is ImportState.Confirmed) return false
+        _items.value = _items.value.toMutableList().also { it.removeAt(idx) }
+        // Duplicate 的哈希来自已入库照片（磁盘）；其余未入账项移除后应可重新导入
+        if (current !is ImportState.Duplicate) importedHashes.remove(item.hash)
+        return true
     }
 
     /** 该项全部未确认单一次入账，返回本次入账的 Draft 列表（无可确认单返回空）。 */
